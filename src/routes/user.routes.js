@@ -1,11 +1,13 @@
 import express from "express";
+import { upload } from "../middlewares/multer.middleware.js";
+import { register } from "../controllers/user.controller.js";
 const userRoute = express.Router();
 
-userRoute.route("/user").get((req, res) => {
-    return res.status(200).json({
-        message: "Hello User!"
-    });
-});
+
+userRoute.route("/user").post(
+    upload.single("avatar"),
+    register
+);
 
 
 export { userRoute }
