@@ -1,7 +1,8 @@
 import { User } from "../models/user.models.js";
 import { ApiError } from "../utils/ApiError.js";
 import { ApiResponse } from '../utils/ApiResponse.js';
-
+import { AsyncHandler } from "../utils/AsyncHandler.js";
+import { uploadCloudinary } from "../utils/cloudinary.js";
 
 const register = async (req, res) => {
     const { userName, fullName, email, password } = req.body;
@@ -18,13 +19,17 @@ const register = async (req, res) => {
     if(existedUser) {
         throw new ApiError(409, "User with email or username already existed");
     }
-
+    const avatarLocalPath = req.file?.path;
+    const avatar = await uploadCloudinary(avatarLocalPath);
+    
     const newUser = await User.create({
         userName: userName,
         fullName: fullName,
         email: email,
+        avatar: avatar?.url,
         password: password
     });
+
     const createdUser = await User.findById(newUser._id).select(
         "-password -refreshToken"
     );
@@ -40,4 +45,79 @@ const register = async (req, res) => {
     
 }
 
-export { register };
+
+const loginUser = AsyncHandler(async(req, res) => {
+
+    const { email, password } = req.body;
+    if(!email || !password) {
+        throw new ApiError(400, "email or password is missing");
+    }
+    const user = await User.findOne({ email: email });
+
+    if(!user) {
+        throw new ApiError(404, "User does not exist");
+    }
+    const isPasswordCorrect = await user.isPasswordCorrect(password);
+
+    if(!isPasswordCorrect) {
+        throw new ApiError(400, "Incorrect Password");
+    }
+
+    const accessToken = await user.generateAccessToken();
+    const refreshToken = await user.generateRefreshToken();
+
+    user.refreshToken = refreshToken;
+    await user.save({ validateBeforeSave: false });
+
+    const options = {
+        httpOnly: true,
+        secure: true
+    }
+    return res
+    .status(200)
+    .cookie("accessToken", accessToken, options)
+    .cookie("refreshToken", refreshToken, options)
+    .json(
+        new ApiResponse(
+            200,
+            {
+                user: user,
+                refreshToken,
+                accessToken
+            },
+            "Login succesful"
+        )
+    );
+});
+
+
+
+const logoutUser = AsyncHandler(async(req, res) => {
+    const id = req.user._id;
+
+    await User.findByIdAndUpdate(
+        id, 
+        {
+            $set: {
+                refreshToken: undefined
+            }
+        },
+        {
+            returnDocument: "after", 
+            runValidators: false
+        }
+    );
+    const options = {
+        httpOnly: true,
+        secure: true
+    }
+    return res
+    .status(200)
+    .cookie("accessToken", req.user.accessToken, options)
+    .cookie("refreshToken", req.user.refreshToken, options)
+    .json(
+        new ApiResponse(200, "Logout Succesful")
+    );
+});
+
+export { register, loginUser, logoutUser };
