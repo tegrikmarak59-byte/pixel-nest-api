@@ -1,6 +1,6 @@
 import express from "express";
 import { upload } from "../middlewares/multer.middleware.js";
-import { register, loginUser, logoutUser } from "../controllers/user.controller.js";
+import { register, loginUser, logoutUser, updateTokens, updatePassword } from "../controllers/user.controller.js";
 import { AuthenticateUser } from "../middlewares/auth.middleware.js";
 const userRoute = express.Router();
 
@@ -11,7 +11,12 @@ userRoute.route("/register").post(
 );
 
 userRoute.route("/login").post(loginUser);
+userRoute.route("/updateTokens").post(updateTokens);
+
+//secure routes
 userRoute.route("/logout").post(AuthenticateUser, logoutUser);
+userRoute.route("/changePassword").post(AuthenticateUser, updatePassword);
+
 
 export { userRoute };
 

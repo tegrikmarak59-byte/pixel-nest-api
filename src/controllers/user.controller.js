@@ -1,8 +1,15 @@
+import jwt, { decode } from "jsonwebtoken";
 import { User } from "../models/user.models.js";
 import { ApiError } from "../utils/ApiError.js";
 import { ApiResponse } from '../utils/ApiResponse.js';
 import { AsyncHandler } from "../utils/AsyncHandler.js";
 import { uploadCloudinary } from "../utils/cloudinary.js";
+
+
+const options = {
+    httpOnly: true,
+    secure: true
+};
 
 const register = async (req, res) => {
     const { userName, fullName, email, password } = req.body;
@@ -69,10 +76,7 @@ const loginUser = AsyncHandler(async(req, res) => {
     user.refreshToken = refreshToken;
     await user.save({ validateBeforeSave: false });
 
-    const options = {
-        httpOnly: true,
-        secure: true
-    }
+    
     return res
     .status(200)
     .cookie("accessToken", accessToken, options)
@@ -107,10 +111,7 @@ const logoutUser = AsyncHandler(async(req, res) => {
             runValidators: false
         }
     );
-    const options = {
-        httpOnly: true,
-        secure: true
-    }
+
     return res
     .status(200)
     .cookie("accessToken", req.user.accessToken, options)
@@ -120,4 +121,80 @@ const logoutUser = AsyncHandler(async(req, res) => {
     );
 });
 
-export { register, loginUser, logoutUser };
+const updateTokens = AsyncHandler(async(req, res) => {
+
+    const incomingRefreshToken = req.cookies.refreshToken || req.body.refreshToken;
+
+    if(!incomingRefreshToken) {
+        throw new ApiError(401, "Unauthorized Access");
+    }
+
+    const decodedToken = jwt.verify(incomingRefreshToken, process.env.REFRESH_TOKEN_SECRET);
+
+
+    const user = await User.findById(decodedToken?._id);
+
+     if(!user) {
+        throw new ApiError(401, "Unauthorized Access");
+    }
+
+    if(incomingRefreshToken !== user.refreshToken) {
+        throw new ApiError(401, "Unauthorized Access");
+    }
+
+    const newRefreshToken = user.generateRefreshToken();
+    const newAccessToken = user.generateAccessToken();
+
+    user.refreshToken = newRefreshToken;
+    await user.save({validateBeforeSave: false});
+
+
+    return res
+    .status(200)
+    .cookie("refreshToken", newRefreshToken, options)
+    .cookie("accessToken", newAccessToken, options)
+    .json(
+        new ApiResponse(
+            200, 
+            {
+                accessToken: newAccessToken, 
+                refreshToken: newRefreshToken
+            },
+            "New Tokens Generated"
+        )
+    );
+
+});
+
+
+
+const updatePassword = AsyncHandler(async(req, res) => {
+
+    const { oldPassword, newPassword } = req.body;
+
+    if(!oldPassword || !newPassword) {
+        throw new ApiError(400, "old password and new password are requird");
+    }
+
+    const user = await User.findById(req.user?._id);
+
+    if(!user) {
+        throw new ApiError(401, "Unauthorized Access");
+    }
+
+    if(!user.isPasswordCorrect(oldPassword)) {
+        throw new ApiError(400, "Invalid Old Password");
+    }
+
+    user.password = newPassword;
+    await user.save({validateBeforeSave: false});
+    return res
+    .status(200)
+    .json(
+        new ApiResponse(200, {}, "Password Updated Successfully")
+    );
+
+});
+
+
+export { register, loginUser, logoutUser, updateTokens, updatePassword };
