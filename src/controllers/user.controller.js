@@ -196,5 +196,71 @@ const updatePassword = AsyncHandler(async(req, res) => {
 
 });
 
+const updateUserNameAndFullName = AsyncHandler(async(req, res) => {
+    const userId = req.user._id;
+    const { userName, fullName } = req.body;
+    if(!userId) {
+        throw new ApiError(401, "Unauthorized Access");
+    }
 
-export { register, loginUser, logoutUser, updateTokens, updatePassword };
+    if(!userName || !fullName) {
+        throw new ApiError(400, "new User Name and full Name are missing");
+    }
+
+    const user = await User.findByIdAndUpdate(
+        userId,
+        {
+            $set: {
+                userName: userName,
+                fullName: fullName
+            },
+            
+        },
+        {new: true}
+    ).select("-password");
+    return res
+    .status(200)
+    .json(
+        new ApiResponse(
+            200,
+            user,
+            "Update successful"
+        )
+    );
+});
+
+const updateAvatar = AsyncHandler(async(req, res) => {
+    const newAavtarLocalPath = req.file?.path;
+
+    if(!newAavtarLocalPath) {
+        throw new ApiError(400, "No avatar file detected");
+    }
+
+    const newAvatar = await uploadCloudinary(newAavtarLocalPath);
+
+    if(!newAvatar?.url) {
+        throw new ApiError(400, "Error while uploading Avatar");
+    }
+
+    const user = await User.findByIdAndUpdate(
+        req.user?._id,
+        {
+            $set: {
+                avatar: newAvatar.url
+            }
+        },
+        { new: true }
+    ).select("-password");
+
+    return res
+    .status(200)
+    .json(
+        new ApiResponse(
+            200,
+            user,
+            "Update successful"
+        )
+    );
+});
+
+export { register, loginUser, logoutUser, updateTokens, updatePassword, updateUserNameAndFullName, updateAvatar };
