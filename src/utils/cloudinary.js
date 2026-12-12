@@ -25,5 +25,18 @@ const uploadCloudinary = async(filePath) => {
     }
 }
 
+const deleteCloudinary = async(imageUrl) => {
+    if(!imageUrl) return null;
 
-export { uploadCloudinary };
+    const urlParts = imageUrl.split("/"); 
+    const publicId = urlParts[urlParts.length-1].split(".")[0];
+
+    try {
+        return await cloudinary.uploader.destroy(publicId);
+    } catch(error) {
+        return null
+    }
+}
+
+
+export { uploadCloudinary, deleteCloudinary };

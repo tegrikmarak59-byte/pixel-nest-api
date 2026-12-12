@@ -3,7 +3,8 @@ import { User } from "../models/user.models.js";
 import { ApiError } from "../utils/ApiError.js";
 import { ApiResponse } from '../utils/ApiResponse.js';
 import { AsyncHandler } from "../utils/AsyncHandler.js";
-import { uploadCloudinary } from "../utils/cloudinary.js";
+import { uploadCloudinary, deleteCloudinary } from "../utils/cloudinary.js";
+import { Image } from "../models/image.models.js";
 
 
 const options = {
@@ -33,7 +34,7 @@ const register = async (req, res) => {
         userName: userName,
         fullName: fullName,
         email: email,
-        avatar: avatar?.url,
+        avatar: avatar?.secure_url,
         password: password
     });
 
@@ -238,7 +239,7 @@ const updateAvatar = AsyncHandler(async(req, res) => {
 
     const newAvatar = await uploadCloudinary(newAavtarLocalPath);
 
-    if(!newAvatar?.url) {
+    if(!newAvatar?.secure_url) {
         throw new ApiError(400, "Error while uploading Avatar");
     }
 
@@ -246,7 +247,7 @@ const updateAvatar = AsyncHandler(async(req, res) => {
         req.user?._id,
         {
             $set: {
-                avatar: newAvatar.url
+                avatar: newAvatar.secure_url
             }
         },
         { new: true }
@@ -262,6 +263,65 @@ const updateAvatar = AsyncHandler(async(req, res) => {
         )
     );
 });
+
+
+const uploadImage = AsyncHandler(async(req, res) => {
+
+    const localImagePath = req.file?.path;
+    const { title, description, tags } = req.body;
+
+    if(!title || !description || !tags) {
+        throw new ApiError(400, "title, description or tags are missing");
+    }
+
+    if(!localImagePath) {
+        throw new ApiError(400, "image file not found");
+    }
+
+    const user = await User.findById(req.user?._id);
+
+    if(!user) {
+        throw new ApiError(401, "Unauthorized Access");
+    }
+
+    const uploadedimage = await uploadCloudinary(localImagePath);
+
+    if(!uploadedimage) {
+        throw new ApiError(400, "Upload Failed");
+    }
+
+    let image;
+
+    try {
+        image = await Image.create({
+            owner: user._id,
+            title: title,
+            imageUrl: uploadedimage?.secure_url,
+            description: description,
+            tags: tags
+        });
+    } catch (error) {
+        await deleteCloudinary(uploadedimage?.secure_url);
+        throw error;
+    }
+
+    if(!image) {
+        throw new ApiError(400, "Upload Failed");
+    }
+
+    return res
+    .status(201)
+    .json(
+        new ApiResponse(
+            201,
+            image,
+            "image uploaded successfully"
+        )
+    );
+
+});
+
+
 
 const getUserProfileDetails = AsyncHandler(async(req, res) => {
     const { userName } = req.params;
@@ -338,6 +398,8 @@ const getUserProfileDetails = AsyncHandler(async(req, res) => {
     );
 
 });
+
+
 
 
 export { 
