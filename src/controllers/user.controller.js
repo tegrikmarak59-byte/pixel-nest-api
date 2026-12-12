@@ -263,4 +263,89 @@ const updateAvatar = AsyncHandler(async(req, res) => {
     );
 });
 
-export { register, loginUser, logoutUser, updateTokens, updatePassword, updateUserNameAndFullName, updateAvatar };
+const getUserProfileDetails = AsyncHandler(async(req, res) => {
+    const { userName } = req.params;
+
+    if(!userName?.trim()) {
+        throw new ApiError(400, "Username is Missing");
+    }
+
+    const profile = await User.aggregate([
+        {
+            $match: { userName: userName?.toLowerCase() }
+        },
+        {
+            $lookup: {
+                from: 'follows',
+                localField: '_id',
+                foreignField: 'follower',
+                as: 'following'
+            }
+        },
+        {
+            $lookup: {
+                from: 'follows',
+                localField: '_id',
+                foreignField: 'following',
+                as: 'followers'
+            }
+        }, 
+        {
+            $addFields: {
+                followersCount: {
+                    $size: '$followers'
+                },
+
+                followingCount: {
+                    $size: '$following'
+                },
+
+                isFollowing: {
+                    $cond: {
+                        if: {$in: [req.user?._id, '$following.following']},
+                        then: true,
+                        else: false
+                    }
+                }
+            }
+        },
+
+        {
+            $project: {
+                fullName: 1,
+                userName: 1,
+                avatar: 1,
+                followersCount: 1,
+                followingCount: 1,
+                isFollowing: 1
+            }
+        }
+
+    ]);
+
+    if(!profile?.length) {
+        throw new ApiError(400, 'profile does not exist');
+    }
+
+    return res
+    .status(200)
+    .json(
+        new ApiResponse(
+            200,
+            profile[0],
+            'User profile fetched successfully'
+        )
+    );
+
+});
+
+
+export { 
+    register, 
+    loginUser, 
+    logoutUser, 
+    updateTokens, 
+    updatePassword, 
+    updateUserNameAndFullName, 
+    updateAvatar 
+};
