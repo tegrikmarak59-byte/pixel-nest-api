@@ -5,6 +5,8 @@ import { ApiResponse } from '../utils/ApiResponse.js';
 import { AsyncHandler } from "../utils/AsyncHandler.js";
 import { uploadCloudinary, deleteCloudinary } from "../utils/cloudinary.js";
 import { Image } from "../models/image.models.js";
+import { Like } from "../models/like.models.js";
+import { Comment } from "../models/comment.models.js";
 
 
 const options = {
@@ -322,6 +324,53 @@ const uploadImage = AsyncHandler(async(req, res) => {
 });
 
 
+const deleteImage = AsyncHandler(async(req, res) => {
+
+    const user = await User.findById(req.user?._id);
+    if(!user) {
+        throw new ApiError(401, "Unauthorized Access");
+    }
+
+    const imageUrl = req.query?.imgUrl?.trim();
+    if(!imageUrl) {
+        throw new ApiError(400, "Image url not found");
+    }
+
+    const image = await Image.findOne({ imageUrl: imageUrl });
+    
+    if(!image) {
+        throw new ApiError(404, "Image not found");
+    }
+
+    if(!image.owner.equals(user._id)) {
+        throw new ApiError(403, "You are not allowed to delete this image");
+    }
+
+    try {
+
+        await Like.deleteMany({ post: image?._id});
+        await Comment.deleteMany({ image: image?._id});
+        await Image.deleteOne({ _id: image?._id});
+        
+        await deleteCloudinary(imageUrl);
+
+    } catch(error) {
+
+        throw new ApiError(500, error.message || "Some error occured while deleting image")
+    }
+
+    return res
+    .status(200)
+    .json(
+        new ApiResponse(
+            200,
+            {},
+            "Image deleted successfully"
+        )
+    );
+
+});
+
 
 const getUserProfileDetails = AsyncHandler(async(req, res) => {
     const { userName } = req.params;
@@ -402,6 +451,7 @@ const getUserProfileDetails = AsyncHandler(async(req, res) => {
 
 
 
+
 export { 
     register, 
     loginUser, 
@@ -409,5 +459,7 @@ export {
     updateTokens, 
     updatePassword, 
     updateUserNameAndFullName, 
-    updateAvatar 
+    updateAvatar,
+    deleteImage,
+    uploadImage
 };
