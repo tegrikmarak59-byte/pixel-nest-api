@@ -24,19 +24,19 @@ userRoute.route("/register").post(
 );
 
 userRoute.route("/login").post(loginUser);
-userRoute.route("/updateTokens").post(updateTokens);
+userRoute.route("/refresh-token").post(updateTokens);
 
 
 
 //secure routes
 userRoute.route("/logout").post(AuthenticateUser, logoutUser);
-userRoute.route("/update-password").post(AuthenticateUser, updatePassword);
-userRoute.route("/update-username-and-fullname").post(AuthenticateUser, updateUserNameAndFullName);
-userRoute.route("/update-avater").post(AuthenticateUser, upload.single("avatar"), updateAvatar);
-userRoute.route("/get-user-followers").get(AuthenticateUser, getUserFollowers);
-userRoute.route("/get-user-following").get(AuthenticateUser, getUserFollowing);
-userRoute.route("/get-user-profile-details").get(AuthenticateUser, getUserProfileDetails);
-userRoute.route("/get-my-posts").get(AuthenticateUser, getMyPosts);
+userRoute.route("/password").patch(AuthenticateUser, updatePassword);
+userRoute.route("/profile").patch(AuthenticateUser, updateUserNameAndFullName);
+userRoute.route("/update-avater").patch(AuthenticateUser, upload.single("avatar"), updateAvatar);
+userRoute.route("/me").get(AuthenticateUser, getUserProfileDetails);
+userRoute.route("/me/posts").get(AuthenticateUser, getMyPosts);
+userRoute.route("/:userId/followers").get(AuthenticateUser, getUserFollowers);
+userRoute.route("/:userId/following").get(AuthenticateUser, getUserFollowing);
 
 
 export { userRoute };

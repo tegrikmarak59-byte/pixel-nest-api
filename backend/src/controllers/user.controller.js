@@ -7,7 +7,7 @@ import { uploadCloudinary, deleteCloudinary } from "../utils/cloudinary.js";
 import { Image } from "../models/image.models.js";
 import { Like } from "../models/like.models.js";
 import { Comment } from "../models/comment.models.js";
-import Follow from "../models/follow.models.js";
+import { Follow } from "../models/follow.models.js";
 
 
 const options = {
