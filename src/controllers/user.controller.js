@@ -596,7 +596,7 @@ const unfollowUser = AsyncHandler(async(req, res) => {
 });
 
 
-const getPosts = AsyncHandler(async(req, res) => {
+const getMyPosts = AsyncHandler(async(req, res) => {
 
     const user = await User.findById(req.user?._id);
 
@@ -820,6 +820,7 @@ const getUserProfileDetails = AsyncHandler(async(req, res) => {
 
 
 export { 
+    //user controllers
     register, 
     loginUser, 
     logoutUser, 
@@ -827,19 +828,23 @@ export {
     updatePassword, 
     updateUserNameAndFullName, 
     updateAvatar,
-    deleteImage,
-    uploadImage,
     getUserFollowers,
     getUserFollowing,
-    makeComment,
-    deleteComment,
+    getUserProfileDetails,
+    getMyPosts,
+    //image controllers
+    deleteImage,
+    uploadImage,
+    getImageById,
+    //like controllers
     likeImage,
     unlikeImage,
-    followUser,
-    unfollowUser,
-    getPosts,
-    getUserProfileDetails,
-    getImageById,
+    getImageLikes,
+    //comment controllers
+    makeComment,
+    deleteComment,
     getImageComments,
-    getImageLikes
+    //follow controllers
+    followUser,
+    unfollowUser
 };

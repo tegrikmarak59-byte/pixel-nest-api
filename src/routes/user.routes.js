@@ -10,10 +10,14 @@ import {
     updateTokens, 
     updatePassword, 
     updateUserNameAndFullName, 
-    updateAvatar 
+    updateAvatar,
+    getUserFollowers,
+    getUserFollowing,
+    getUserProfileDetails,
+    getMyPosts,
 } from "../controllers/user.controller.js";
 
-
+//public routes
 userRoute.route("/register").post(
     upload.single("avatar"),
     register
@@ -22,11 +26,17 @@ userRoute.route("/register").post(
 userRoute.route("/login").post(loginUser);
 userRoute.route("/updateTokens").post(updateTokens);
 
+
+
 //secure routes
 userRoute.route("/logout").post(AuthenticateUser, logoutUser);
 userRoute.route("/update-password").post(AuthenticateUser, updatePassword);
 userRoute.route("/update-username-and-fullname").post(AuthenticateUser, updateUserNameAndFullName);
-userRoute.route("/chane-avater").post(AuthenticateUser, upload.single("avatar"), updateAvatar);
+userRoute.route("/update-avater").post(AuthenticateUser, upload.single("avatar"), updateAvatar);
+userRoute.route("/get-user-followers").get(AuthenticateUser, getUserFollowers);
+userRoute.route("/get-user-following").get(AuthenticateUser, getUserFollowing);
+userRoute.route("/get-user-profile-details").get(AuthenticateUser, getUserProfileDetails);
+userRoute.route("/get-my-posts").get(AuthenticateUser, getMyPosts);
 
 
 export { userRoute };
