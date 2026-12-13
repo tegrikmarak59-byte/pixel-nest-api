@@ -18,11 +18,11 @@ app.use(express.urlencoded());
 app.use(express.static("public"));
 app.use(cookieParser());
 
-app.use('/user', userRoute);
-app.use('/comment', commentRoute);
-app.use('/follow', followRoute);
-app.use('/image', imageRoute);
-app.use('/like', likeRoute);
+app.use('/api/v1/user', userRoute);
+app.use('/api/v1/comment', commentRoute);
+app.use('/api/v1/follow', followRoute);
+app.use('/api/v1/image', imageRoute);
+app.use('/api/v1/like', likeRoute);
 
 
 export { app };
