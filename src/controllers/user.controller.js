@@ -7,6 +7,7 @@ import { uploadCloudinary, deleteCloudinary } from "../utils/cloudinary.js";
 import { Image } from "../models/image.models.js";
 import { Like } from "../models/like.models.js";
 import { Comment } from "../models/comment.models.js";
+import Follow from "../models/follow.models.js";
 
 
 const options = {
@@ -372,6 +373,374 @@ const deleteImage = AsyncHandler(async(req, res) => {
 });
 
 
+const makeComment = AsyncHandler(async(req, res) => {
+    const {comment, imageId } = req.body;
+
+    if(!comment?.trim() || !imageId) {
+        throw new ApiError(400, "empty comment or image id is missing");
+    }
+
+    const user = await User.findById(req.user?._id);
+    const image = await Image.findById(imageId);
+
+    if(!user) {
+        throw new ApiError(401, "Unauthorized Access");
+    }
+
+    if(!image) {
+        throw new ApiError(401, "Image not found");
+    }
+
+    const createdComment = await Comment.create({
+        owner: user?._id,
+        image: image?._id,
+        content: comment?.trim()
+    });
+
+    if(!createdComment) {
+        throw new ApiError(400, "some error occured while creating comment");
+    }
+
+    return res
+    .status(201)
+    .json(
+        new ApiResponse(
+            201,
+            createdComment,
+            "Comment created successfully"
+
+        )
+    );
+
+});
+
+const deleteComment = AsyncHandler(async(req, res) => {
+
+    const comment = await Comment.findById(req.params?.id);
+    if(!comment) {
+        throw new ApiError(400, "Comment not found");
+    }
+
+    const user = await User.findById(req.user?._id);
+    if(!user) {
+        throw new ApiError(401, "Unauthorized Access");
+    }
+
+    if(!comment.owner.equals(user._id)) {
+        throw new ApiError(401, "You are not allowed to delete this Comment");
+    }
+
+    try {
+        await Comment.deleteOne({ _id: comment._id});
+
+    } catch (error) {
+        throw new ApiError(500, "Comment could not be deleted");
+    }
+
+    return res
+    .status(200)
+    .json(
+        new ApiResponse(
+            200,
+            {},
+            "Comment deleted successfully"
+        )
+    );
+
+});
+
+const likeImage = AsyncHandler(async(req, res) => {
+
+    const image = await Image.findById(req.params?.id);
+    if(!image) {
+        throw new ApiError(404, "Image not found");
+    }
+
+
+    const user = await User.findById(req.user?._id);
+    if(!user) {
+        throw new ApiError(400, "Unauthorized access");
+    }
+
+
+    let like = await Like.create({
+            owner: user?._id,
+            post: image?._id
+        });
+
+    if(!like) {
+        throw new ApiError(500, "like could not be deleted");
+    }
+
+    return res
+    .status(201)
+    .json(
+        new ApiResponse(
+            201,
+            like,
+            "Like Successful"
+        )
+    );
+
+});
+
+
+const unlikeImage = AsyncHandler(async(req, res) => {
+
+    const user = await User.findById(req.user?._id);
+
+    if(!user) {
+        throw new ApiError(401, "Unauthorized Access");
+    }
+
+    const image = await Image.findById(req.params?.imageId);
+
+    if(!image) {
+        throw new ApiError(404, "Image not found");
+    }
+
+    const like = await Like.findOneAndDelete({
+        owner: user._id,
+        post: image._id
+    });
+
+    if(!like) {
+        throw new ApiError(404, "You haven't liked this image");
+    }
+
+    return res
+    .status(200)
+    .json(
+        new ApiResponse(
+            200,
+            {},
+            "Unliked successfully"
+        )
+    );
+});
+
+
+const followUser = AsyncHandler(async(req, res) => {
+
+    const toFollowUser = await User.findById(req.params?.id);
+    if(!toFollowUser) {
+        throw new ApiError(404, "User not found");
+    }
+
+    const user = await User.findById(req.user?._id);
+    if(!user) {
+        throw new ApiError(401, "Unauthorized Access");
+    }
+
+    if(toFollowUser?._id.equals(user?._id)) {
+        throw new ApiError(400, "You cannot follow yourself");
+    }
+
+
+    const follow = await Follow.create({
+        follower: user?._id,
+        following: toFollowUser?._id
+    });
+
+    if(!follow) {
+        throw new ApiError(500, "Follow document could not be cteated");
+    }
+
+    return res
+    .status(201)
+    .json(
+        new ApiResponse(
+            201,
+            follow,
+            "Follow succesful"
+        )
+    );
+});
+
+const unfollowUser = AsyncHandler(async(req, res) => {
+
+    const user = await User.findById(req.user?._id);
+
+    if(!user) {
+        throw new ApiError(401, "Unauthorized Access");
+    }
+
+    const toUnfollowUser = await User.findById(req.params?.id);
+
+    if(!toUnfollowUser) {
+        throw new ApiError(404, "User not found");
+    }
+
+    if(user._id.equals(toUnfollowUser._id)) {
+        throw new ApiError(400, "You cannot unfollow yourself");
+    }
+
+    const follow = await Follow.findOneAndDelete({
+        follower: user._id,
+        following: toUnfollowUser._id
+    });
+
+    if(!follow) {
+        throw new ApiError(404, "You are not following this user");
+    }
+
+    return res
+    .status(200)
+    .json(
+        new ApiResponse(
+            200,
+            {},
+            "Unfollow successful"
+        )
+    );
+});
+
+
+const getPosts = AsyncHandler(async(req, res) => {
+
+    const user = await User.findById(req.user?._id);
+
+    if(!user) {
+        throw new ApiError(401, "Unauthorized Access");
+    }
+
+    const posts = await Image.find({ owner: user._id });
+
+    return res
+    .status(200)
+    .json(
+        new ApiResponse(
+            200,
+            posts,
+            "Post fetched successfully"
+        )
+    );
+
+});
+
+
+const getImageById = AsyncHandler(async(req, res) => {
+
+    const image = await Image.findById(req.params?.id)
+        .populate("owner", "userName fullName avatar");
+
+    if(!image) {
+        throw new ApiError(404, "Image not found");
+    }
+
+    return res
+        .status(200)
+        .json(
+            new ApiResponse(
+                200,
+                image,
+                "Image fetched successfully"
+            )
+        );
+});
+
+const getImageComments = AsyncHandler(async(req, res) => {
+
+    const image = await Image.findById(req.params?.id);
+
+    if(!image) {
+        throw new ApiError(404, "Image not found");
+    }
+
+    const comments = await Comment.find({ image: image._id })
+        .populate("owner", "userName fullName avatar")
+        .sort({ createdAt: -1 });
+
+    return res
+        .status(200)
+        .json(
+            new ApiResponse(
+                200,
+                comments,
+                "Comments fetched successfully"
+            )
+        );
+});
+
+const getImageLikes = AsyncHandler(async(req, res) => {
+
+    const image = await Image.findById(req.params?.id);
+
+    if(!image) {
+        throw new ApiError(404, "Image not found");
+    }
+
+    const likes = await Like.find({ post: image._id })
+        .populate("owner", "userName fullName avatar");
+
+    return res
+        .status(200)
+        .json(
+            new ApiResponse(
+                200,
+                {
+                    likes,
+                    totalLikes: likes.length
+                },
+                "Likes fetched successfully"
+            )
+        );
+});
+
+const getUserFollowers = AsyncHandler(async(req, res) => {
+
+    const profileUser = await User.findById(req.params?.id);
+
+    if(!profileUser) {
+        throw new ApiError(404, "User not found");
+    }
+
+    const followers = await Follow.find({
+        following: profileUser._id
+    })
+    .populate("follower", "userName fullName avatar");
+
+    return res
+        .status(200)
+        .json(
+            new ApiResponse(
+                200,
+                {
+                    followers,
+                    totalFollowers: followers.length
+                },
+                "Followers fetched successfully"
+            )
+        );
+});
+
+const getUserFollowing = AsyncHandler(async(req, res) => {
+
+    const profileUser = await User.findById(req.params?.id);
+
+    if(!profileUser) {
+        throw new ApiError(404, "User not found");
+    }
+
+    const following = await Follow.find({
+        follower: profileUser._id
+    })
+    .populate("following", "userName fullName avatar");
+
+    return res
+        .status(200)
+        .json(
+            new ApiResponse(
+                200,
+                {
+                    following,
+                    totalFollowing: following.length
+                },
+                "Following fetched successfully"
+            )
+        );
+});
+
 const getUserProfileDetails = AsyncHandler(async(req, res) => {
     const { userName } = req.params;
 
@@ -450,8 +819,6 @@ const getUserProfileDetails = AsyncHandler(async(req, res) => {
 
 
 
-
-
 export { 
     register, 
     loginUser, 
@@ -461,5 +828,18 @@ export {
     updateUserNameAndFullName, 
     updateAvatar,
     deleteImage,
-    uploadImage
+    uploadImage,
+    getUserFollowers,
+    getUserFollowing,
+    makeComment,
+    deleteComment,
+    likeImage,
+    unlikeImage,
+    followUser,
+    unfollowUser,
+    getPosts,
+    getUserProfileDetails,
+    getImageById,
+    getImageComments,
+    getImageLikes
 };
