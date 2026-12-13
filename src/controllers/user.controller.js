@@ -324,41 +324,23 @@ const uploadImage = AsyncHandler(async(req, res) => {
 
 });
 
-
 const deleteImage = AsyncHandler(async(req, res) => {
 
-    const user = await User.findById(req.user?._id);
-    if(!user) {
+    const image = await Image.findById(req.params?.id);
+    if(!image) {
+        throw new ApiError(404, "image not found");
+    }
+
+    if(!image.owner.equals(req.user?._id)) {
         throw new ApiError(401, "Unauthorized Access");
     }
 
-    const imageUrl = req.query?.imgUrl?.trim();
-    if(!imageUrl) {
-        throw new ApiError(400, "Image url not found");
-    }
-
-    const image = await Image.findOne({ imageUrl: imageUrl });
+    await deleteCloudinary(image.url);
     
-    if(!image) {
-        throw new ApiError(404, "Image not found");
-    }
-
-    if(!image.owner.equals(user._id)) {
-        throw new ApiError(403, "You are not allowed to delete this image");
-    }
-
-    try {
-
-        await Like.deleteMany({ post: image?._id});
-        await Comment.deleteMany({ image: image?._id});
-        await Image.deleteOne({ _id: image?._id});
+    await Like.deleteMany({ post: image?._id});
+    await Comment.deleteMany({ image: image?._id});
+    await Image.deleteOne({ _id: image?._id});
         
-        await deleteCloudinary(imageUrl);
-
-    } catch(error) {
-
-        throw new ApiError(500, error.message || "Some error occured while deleting image")
-    }
 
     return res
     .status(200)
@@ -371,7 +353,6 @@ const deleteImage = AsyncHandler(async(req, res) => {
     );
 
 });
-
 
 const makeComment = AsyncHandler(async(req, res) => {
     const {comment, imageId } = req.body;
@@ -817,6 +798,67 @@ const getUserProfileDetails = AsyncHandler(async(req, res) => {
 
 });
 
+const getUserPosts = AsyncHandler(async(req, res) => {
+
+    const { userId } = req.params;
+
+    const user = await User.findById(userId);
+
+    if(!user) {
+        throw new ApiError(404, "User not found");
+    }
+
+    const posts = await Image
+        .find({ owner: user._id })
+        .sort({ createdAt: -1 });
+
+    return res
+    .status(200)
+    .json(
+        new ApiResponse(
+            200,
+            posts,
+            "User posts fetched successfully"
+        )
+    );
+
+});
+
+const exploreImage = AsyncHandler(async(req, res) => {
+
+    const images = await Image.aggregate([
+        {
+            $sample: {size: 100}
+        },
+        {
+            $lookup: {
+                from: "users",
+                localField: "owner",
+                foreignField: "_id",
+                as: "owner"
+            }
+        },
+        {
+            $unwind: "$owner"
+        },
+        {
+            $project: {
+                "owner.password": 0,
+                "owner.refreshToken": 0
+            }
+        }
+    ]);
+
+    return res
+    .status(200)
+    .json(
+        new ApiResponse(
+            200,
+            images,
+            "images fetched successfully"
+        )
+    )
+});
 
 
 export { 
@@ -833,13 +875,15 @@ export {
     getUserProfileDetails,
     getMyPosts,
     //image controllers
+    exploreImage,
+    getUserPosts,
     deleteImage,
     uploadImage,
     getImageById,
+    getImageLikes,
     //like controllers
     likeImage,
     unlikeImage,
-    getImageLikes,
     //comment controllers
     makeComment,
     deleteComment,
