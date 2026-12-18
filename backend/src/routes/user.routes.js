@@ -15,6 +15,7 @@ import {
     getUserFollowing,
     getUserProfileDetails,
     getMyPosts,
+    getMyProfile
 } from "../controllers/user.controller.js";
 
 //public routes
@@ -25,6 +26,7 @@ userRoute.route("/register").post(
 
 userRoute.route("/login").post(loginUser);
 userRoute.route("/refresh-token").post(updateTokens);
+userRoute.route("/profile").get(getUserProfileDetails);
 
 
 
@@ -33,10 +35,10 @@ userRoute.route("/logout").post(AuthenticateUser, logoutUser);
 userRoute.route("/password").patch(AuthenticateUser, updatePassword);
 userRoute.route("/profile").patch(AuthenticateUser, updateUserNameAndFullName);
 userRoute.route("/update-avater").patch(AuthenticateUser, upload.single("avatar"), updateAvatar);
-userRoute.route("/me").get(AuthenticateUser, getUserProfileDetails);
+userRoute.route("/me").get(AuthenticateUser, getMyProfile);
 userRoute.route("/me/posts").get(AuthenticateUser, getMyPosts);
-userRoute.route("/:userId/followers").get(AuthenticateUser, getUserFollowers);
-userRoute.route("/:userId/following").get(AuthenticateUser, getUserFollowing);
+userRoute.route("/:id/followers").get(AuthenticateUser, getUserFollowers);
+userRoute.route("/:id/following").get(AuthenticateUser, getUserFollowing);
 
 
 export { userRoute };

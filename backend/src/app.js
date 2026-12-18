@@ -9,7 +9,7 @@ import { likeRoute } from "./routes/like.routes.js";
 
 const app = express();
 app.use(cors({
-    origin: process.env.CORS_ORIGIN,
+    origin: process.env.CORS_ORIGIN.split(",").map((url) => url.trim()),
     credentials: true
 }));
 

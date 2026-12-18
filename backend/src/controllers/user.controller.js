@@ -12,12 +12,13 @@ import { Follow } from "../models/follow.models.js";
 
 const options = {
     httpOnly: true,
-    secure: true
+    secure: process.env.NODE_ENV === "production",
+    sameSite: process.env.NODE_ENV === "production" ? "none" : "lax"
 };
 
 const register = async (req, res) => {
     const { userName, fullName, email, password } = req.body;
-    if([userName, fullName, email, password].some((field) => {
+    if ([userName, fullName, email, password].some((field) => {
         return field === "";
     })) {
         throw new ApiError(400, "All fileds are required");
@@ -27,12 +28,12 @@ const register = async (req, res) => {
         $or: [{ userName }, { email }]
     });
 
-    if(existedUser) {
+    if (existedUser) {
         throw new ApiError(409, "User with email or username already existed");
     }
     const avatarLocalPath = req.file?.path;
     const avatar = await uploadCloudinary(avatarLocalPath);
-    
+
     const newUser = await User.create({
         userName: userName,
         fullName: fullName,
@@ -44,8 +45,8 @@ const register = async (req, res) => {
     const createdUser = await User.findById(newUser._id).select(
         "-password -refreshToken"
     );
-    
-    if(!createdUser) {
+
+    if (!createdUser) {
         return res.status(500).json({
             message: "Someting went wrong while registering the user"
         });
@@ -53,24 +54,24 @@ const register = async (req, res) => {
     res.status(201).json(
         new ApiResponse(201, createdUser, "Registration Successful")
     );
-    
+
 }
 
 
-const loginUser = AsyncHandler(async(req, res) => {
+const loginUser = AsyncHandler(async (req, res) => {
 
     const { email, password } = req.body;
-    if(!email || !password) {
+    if (!email || !password) {
         throw new ApiError(400, "email or password is missing");
     }
     const user = await User.findOne({ email: email });
 
-    if(!user) {
+    if (!user) {
         throw new ApiError(404, "User does not exist");
     }
     const isPasswordCorrect = await user.isPasswordCorrect(password);
 
-    if(!isPasswordCorrect) {
+    if (!isPasswordCorrect) {
         throw new ApiError(400, "Incorrect Password");
     }
 
@@ -80,56 +81,56 @@ const loginUser = AsyncHandler(async(req, res) => {
     user.refreshToken = refreshToken;
     await user.save({ validateBeforeSave: false });
 
-    
+    const { password: _, ...userWithoutPassword } = user.toObject();
     return res
-    .status(200)
-    .cookie("accessToken", accessToken, options)
-    .cookie("refreshToken", refreshToken, options)
-    .json(
-        new ApiResponse(
-            200,
-            {
-                user: user,
-                refreshToken,
-                accessToken
-            },
-            "Login succesful"
-        )
-    );
+        .status(200)
+        .cookie("accessToken", accessToken, options)
+        .cookie("refreshToken", refreshToken, options)
+        .json(
+            new ApiResponse(
+                200,
+                {
+                    user: userWithoutPassword,
+                    refreshToken,
+                    accessToken
+                },
+                "Login succesful"
+            )
+        );
 });
 
 
 
-const logoutUser = AsyncHandler(async(req, res) => {
+const logoutUser = AsyncHandler(async (req, res) => {
     const id = req.user._id;
 
     await User.findByIdAndUpdate(
-        id, 
+        id,
         {
             $set: {
                 refreshToken: undefined
             }
         },
         {
-            returnDocument: "after", 
+            returnDocument: "after",
             runValidators: false
         }
     );
 
     return res
-    .status(200)
-    .cookie("accessToken", req.user.accessToken, options)
-    .cookie("refreshToken", req.user.refreshToken, options)
-    .json(
-        new ApiResponse(200, "Logout Succesful")
-    );
+        .status(200)
+        .cookie("accessToken", req.user.accessToken, options)
+        .cookie("refreshToken", req.user.refreshToken, options)
+        .json(
+            new ApiResponse(200, "Logout Succesful")
+        );
 });
 
-const updateTokens = AsyncHandler(async(req, res) => {
+const updateTokens = AsyncHandler(async (req, res) => {
 
-    const incomingRefreshToken = req.cookies.refreshToken || req.body.refreshToken;
+    const incomingRefreshToken = req.cookies?.refreshToken || req.body?.refreshToken;
 
-    if(!incomingRefreshToken) {
+    if (!incomingRefreshToken) {
         throw new ApiError(401, "Unauthorized Access");
     }
 
@@ -138,76 +139,77 @@ const updateTokens = AsyncHandler(async(req, res) => {
 
     const user = await User.findById(decodedToken?._id);
 
-     if(!user) {
+    if (!user) {
         throw new ApiError(401, "Unauthorized Access");
     }
 
-    if(incomingRefreshToken !== user.refreshToken) {
+    if (incomingRefreshToken !== user.refreshToken) {
         throw new ApiError(401, "Unauthorized Access");
     }
 
-    const newRefreshToken = user.generateRefreshToken();
-    const newAccessToken = user.generateAccessToken();
+    const newRefreshToken = await user.generateRefreshToken();
+    const newAccessToken = await user.generateAccessToken();
 
     user.refreshToken = newRefreshToken;
-    await user.save({validateBeforeSave: false});
+    await user.save({ validateBeforeSave: false });
 
-
+    const { password: _, ...userWithoutPassword } = user.toObject();
     return res
-    .status(200)
-    .cookie("refreshToken", newRefreshToken, options)
-    .cookie("accessToken", newAccessToken, options)
-    .json(
-        new ApiResponse(
-            200, 
-            {
-                accessToken: newAccessToken, 
-                refreshToken: newRefreshToken
-            },
-            "New Tokens Generated"
-        )
-    );
+        .status(200)
+        .cookie("refreshToken", newRefreshToken, options)
+        .cookie("accessToken", newAccessToken, options)
+        .json(
+            new ApiResponse(
+                200,
+                {
+                    user: userWithoutPassword,
+                    accessToken: newAccessToken,
+                    refreshToken: newRefreshToken
+                },
+                "New Tokens Generated"
+            )
+        );
 
 });
 
 
 
-const updatePassword = AsyncHandler(async(req, res) => {
+const updatePassword = AsyncHandler(async (req, res) => {
 
     const { oldPassword, newPassword } = req.body;
 
-    if(!oldPassword || !newPassword) {
+    if (!oldPassword || !newPassword) {
         throw new ApiError(400, "old password and new password are requird");
     }
 
     const user = await User.findById(req.user?._id);
 
-    if(!user) {
+    if (!user) {
         throw new ApiError(401, "Unauthorized Access");
     }
 
-    if(!user.isPasswordCorrect(oldPassword)) {
+    if (!user.isPasswordCorrect(oldPassword)) {
         throw new ApiError(400, "Invalid Old Password");
     }
 
     user.password = newPassword;
-    await user.save({validateBeforeSave: false});
+    await user.save({ validateBeforeSave: false });
     return res
-    .status(200)
-    .json(
-        new ApiResponse(200, {}, "Password Updated Successfully")
-    );
+        .status(200)
+        .json(
+            new ApiResponse(200, {}, "Password Updated Successfully")
+        );
 
 });
 
-const updateUserNameAndFullName = AsyncHandler(async(req, res) => {
+const updateUserNameAndFullName = AsyncHandler(async (req, res) => {
     const userId = req.user._id;
     const { userName, fullName } = req.body;
-    if(!userId) {
+    if (!userId) {
         throw new ApiError(401, "Unauthorized Access");
     }
 
-    if(!userName || !fullName) {
+    if (!userName || !fullName) {
         throw new ApiError(400, "new User Name and full Name are missing");
     }
 
@@ -218,31 +220,31 @@ const updateUserNameAndFullName = AsyncHandler(async(req, res) => {
                 userName: userName,
                 fullName: fullName
             },
-            
+
         },
-        {new: true}
+        { new: true }
     ).select("-password");
     return res
-    .status(200)
-    .json(
-        new ApiResponse(
-            200,
-            user,
-            "Update successful"
-        )
-    );
+        .status(200)
+        .json(
+            new ApiResponse(
+                200,
+                user,
+                "Update successful"
+            )
+        );
 });
 
-const updateAvatar = AsyncHandler(async(req, res) => {
+const updateAvatar = AsyncHandler(async (req, res) => {
     const newAavtarLocalPath = req.file?.path;
 
-    if(!newAavtarLocalPath) {
+    if (!newAavtarLocalPath) {
         throw new ApiError(400, "No avatar file detected");
     }
 
     const newAvatar = await uploadCloudinary(newAavtarLocalPath);
 
-    if(!newAvatar?.secure_url) {
+    if (!newAvatar?.secure_url) {
         throw new ApiError(400, "Error while uploading Avatar");
     }
 
@@ -257,39 +259,39 @@ const updateAvatar = AsyncHandler(async(req, res) => {
     ).select("-password");
 
     return res
-    .status(200)
-    .json(
-        new ApiResponse(
-            200,
-            user,
-            "Update successful"
-        )
-    );
+        .status(200)
+        .json(
+            new ApiResponse(
+                200,
+                user,
+                "Update successful"
+            )
+        );
 });
 
 
-const uploadImage = AsyncHandler(async(req, res) => {
+const uploadImage = AsyncHandler(async (req, res) => {
 
     const localImagePath = req.file?.path;
     const { title, description, tags } = req.body;
 
-    if(!title || !description || !tags) {
+    if (!title || !description || !tags) {
         throw new ApiError(400, "title, description or tags are missing");
     }
 
-    if(!localImagePath) {
+    if (!localImagePath) {
         throw new ApiError(400, "image file not found");
     }
 
     const user = await User.findById(req.user?._id);
 
-    if(!user) {
+    if (!user) {
         throw new ApiError(401, "Unauthorized Access");
     }
 
     const uploadedimage = await uploadCloudinary(localImagePath);
 
-    if(!uploadedimage) {
+    if (!uploadedimage) {
         throw new ApiError(400, "Upload Failed");
     }
 
@@ -308,67 +310,67 @@ const uploadImage = AsyncHandler(async(req, res) => {
         throw error;
     }
 
-    if(!image) {
+    if (!image) {
         throw new ApiError(400, "Upload Failed");
     }
 
     return res
-    .status(201)
-    .json(
-        new ApiResponse(
-            201,
-            image,
-            "image uploaded successfully"
-        )
-    );
+        .status(201)
+        .json(
+            new ApiResponse(
+                201,
+                image,
+                "image uploaded successfully"
+            )
+        );
 
 });
 
-const deleteImage = AsyncHandler(async(req, res) => {
+const deleteImage = AsyncHandler(async (req, res) => {
 
     const image = await Image.findById(req.params?.id);
-    if(!image) {
+    if (!image) {
         throw new ApiError(404, "image not found");
     }
 
-    if(!image.owner.equals(req.user?._id)) {
+    if (!image.owner.equals(req.user?._id)) {
         throw new ApiError(401, "Unauthorized Access");
     }
 
     await deleteCloudinary(image.url);
-    
-    await Like.deleteMany({ post: image?._id});
-    await Comment.deleteMany({ image: image?._id});
-    await Image.deleteOne({ _id: image?._id});
-        
+
+    await Like.deleteMany({ post: image?._id });
+    await Comment.deleteMany({ image: image?._id });
+    await Image.deleteOne({ _id: image?._id });
+
 
     return res
-    .status(200)
-    .json(
-        new ApiResponse(
-            200,
-            {},
-            "Image deleted successfully"
-        )
-    );
+        .status(200)
+        .json(
+            new ApiResponse(
+                200,
+                {},
+                "Image deleted successfully"
+            )
+        );
 
 });
 
-const makeComment = AsyncHandler(async(req, res) => {
-    const {comment, imageId } = req.body;
+const makeComment = AsyncHandler(async (req, res) => {
+    const { comment, imageId } = req.body;
 
-    if(!comment?.trim() || !imageId) {
+    if (!comment?.trim() || !imageId) {
         throw new ApiError(400, "empty comment or image id is missing");
     }
 
     const user = await User.findById(req.user?._id);
     const image = await Image.findById(imageId);
 
-    if(!user) {
+    if (!user) {
         throw new ApiError(401, "Unauthorized Access");
     }
 
-    if(!image) {
+    if (!image) {
         throw new ApiError(401, "Image not found");
     }
 
@@ -378,105 +380,113 @@ const makeComment = AsyncHandler(async(req, res) => {
         content: comment?.trim()
     });
 
-    if(!createdComment) {
+    if (!createdComment) {
         throw new ApiError(400, "some error occured while creating comment");
     }
 
     return res
-    .status(201)
-    .json(
-        new ApiResponse(
-            201,
-            createdComment,
-            "Comment created successfully"
+        .status(201)
+        .json(
+            new ApiResponse(
+                201,
+                createdComment,
+                "Comment created successfully"
 
-        )
-    );
+            )
+        );
 
 });
 
-const deleteComment = AsyncHandler(async(req, res) => {
+const deleteComment = AsyncHandler(async (req, res) => {
 
     const comment = await Comment.findById(req.params?.id);
-    if(!comment) {
+    if (!comment) {
         throw new ApiError(400, "Comment not found");
     }
 
     const user = await User.findById(req.user?._id);
-    if(!user) {
+    if (!user) {
         throw new ApiError(401, "Unauthorized Access");
     }
 
-    if(!comment.owner.equals(user._id)) {
+    if (!comment.owner.equals(user._id)) {
         throw new ApiError(401, "You are not allowed to delete this Comment");
     }
 
     try {
-        await Comment.deleteOne({ _id: comment._id});
+        await Comment.deleteOne({ _id: comment._id });
 
     } catch (error) {
         throw new ApiError(500, "Comment could not be deleted");
     }
 
     return res
-    .status(200)
-    .json(
-        new ApiResponse(
-            200,
-            {},
-            "Comment deleted successfully"
-        )
-    );
+        .status(200)
+        .json(
+            new ApiResponse(
+                200,
+                {},
+                "Comment deleted successfully"
+            )
+        );
 
 });
 
-const likeImage = AsyncHandler(async(req, res) => {
+const likeImage = AsyncHandler(async (req, res) => {
 
     const image = await Image.findById(req.params?.id);
-    if(!image) {
+    if (!image) {
         throw new ApiError(404, "Image not found");
     }
 
 
     const user = await User.findById(req.user?._id);
-    if(!user) {
+    if (!user) {
         throw new ApiError(400, "Unauthorized access");
     }
 
 
-    let like = await Like.create({
+    try {
+        const like = await Like.create({
             owner: user?._id,
             post: image?._id
         });
 
-    if(!like) {
-        throw new ApiError(500, "like could not be deleted");
-    }
+        if (!like) {
+            throw new ApiError(500, "like could not be deleted");
+        }
 
-    return res
-    .status(201)
-    .json(
-        new ApiResponse(
-            201,
-            like,
-            "Like Successful"
-        )
-    );
+        return res
+            .status(201)
+            .json(
+                new ApiResponse(
+                    201,
+                    like,
+                    "Like Successful"
+                )
+            );
+    } catch (error) {
+        if (error.code === 11000) {
+            throw new ApiError(409, "You have already liked this image");
+        }
+
+        throw error;
+    }
 
 });
 
 
-const unlikeImage = AsyncHandler(async(req, res) => {
+const unlikeImage = AsyncHandler(async (req, res) => {
 
     const user = await User.findById(req.user?._id);
 
-    if(!user) {
+    if (!user) {
         throw new ApiError(401, "Unauthorized Access");
     }
 
-    const image = await Image.findById(req.params?.imageId);
+    const image = await Image.findById(req.params?.id);
 
-    if(!image) {
+    if (!image) {
         throw new ApiError(404, "Image not found");
     }
 
@@ -485,35 +495,35 @@ const unlikeImage = AsyncHandler(async(req, res) => {
         post: image._id
     });
 
-    if(!like) {
+    if (!like) {
         throw new ApiError(404, "You haven't liked this image");
     }
 
     return res
-    .status(200)
-    .json(
-        new ApiResponse(
-            200,
-            {},
-            "Unliked successfully"
-        )
-    );
+        .status(200)
+        .json(
+            new ApiResponse(
+                200,
+                {},
+                "Unliked successfully"
+            )
+        );
 });
 
 
-const followUser = AsyncHandler(async(req, res) => {
+const followUser = AsyncHandler(async (req, res) => {
 
     const toFollowUser = await User.findById(req.params?.id);
-    if(!toFollowUser) {
+    if (!toFollowUser) {
         throw new ApiError(404, "User not found");
     }
 
     const user = await User.findById(req.user?._id);
-    if(!user) {
+    if (!user) {
         throw new ApiError(401, "Unauthorized Access");
     }
 
-    if(toFollowUser?._id.equals(user?._id)) {
+    if (toFollowUser?._id.equals(user?._id)) {
         throw new ApiError(400, "You cannot follow yourself");
     }
 
@@ -523,36 +533,36 @@ const followUser = AsyncHandler(async(req, res) => {
         following: toFollowUser?._id
     });
 
-    if(!follow) {
+    if (!follow) {
         throw new ApiError(500, "Follow document could not be cteated");
     }
 
     return res
-    .status(201)
-    .json(
-        new ApiResponse(
-            201,
-            follow,
-            "Follow succesful"
-        )
-    );
+        .status(201)
+        .json(
+            new ApiResponse(
+                201,
+                follow,
+                "Follow succesful"
+            )
+        );
 });
 
-const unfollowUser = AsyncHandler(async(req, res) => {
+const unfollowUser = AsyncHandler(async (req, res) => {
 
     const user = await User.findById(req.user?._id);
 
-    if(!user) {
+    if (!user) {
         throw new ApiError(401, "Unauthorized Access");
     }
 
     const toUnfollowUser = await User.findById(req.params?.id);
 
-    if(!toUnfollowUser) {
+    if (!toUnfollowUser) {
         throw new ApiError(404, "User not found");
     }
 
-    if(user._id.equals(toUnfollowUser._id)) {
+    if (user._id.equals(toUnfollowUser._id)) {
         throw new ApiError(400, "You cannot unfollow yourself");
     }
 
@@ -561,51 +571,51 @@ const unfollowUser = AsyncHandler(async(req, res) => {
         following: toUnfollowUser._id
     });
 
-    if(!follow) {
+    if (!follow) {
         throw new ApiError(404, "You are not following this user");
     }
 
     return res
-    .status(200)
-    .json(
-        new ApiResponse(
-            200,
-            {},
-            "Unfollow successful"
-        )
-    );
+        .status(200)
+        .json(
+            new ApiResponse(
+                200,
+                {},
+                "Unfollow successful"
+            )
+        );
 });
 
 
-const getMyPosts = AsyncHandler(async(req, res) => {
+const getMyPosts = AsyncHandler(async (req, res) => {
 
     const user = await User.findById(req.user?._id);
 
-    if(!user) {
+    if (!user) {
         throw new ApiError(401, "Unauthorized Access");
     }
 
     const posts = await Image.find({ owner: user._id });
 
     return res
-    .status(200)
-    .json(
-        new ApiResponse(
-            200,
-            posts,
-            "Post fetched successfully"
-        )
-    );
+        .status(200)
+        .json(
+            new ApiResponse(
+                200,
+                posts,
+                "Post fetched successfully"
+            )
+        );
 
 });
 
 
-const getImageById = AsyncHandler(async(req, res) => {
+const getImageById = AsyncHandler(async (req, res) => {
 
     const image = await Image.findById(req.params?.id)
         .populate("owner", "userName fullName avatar");
 
-    if(!image) {
+    if (!image) {
         throw new ApiError(404, "Image not found");
     }
 
@@ -620,11 +630,11 @@ const getImageById = AsyncHandler(async(req, res) => {
         );
 });
 
-const getImageComments = AsyncHandler(async(req, res) => {
+const getImageComments = AsyncHandler(async (req, res) => {
 
     const image = await Image.findById(req.params?.id);
 
-    if(!image) {
+    if (!image) {
         throw new ApiError(404, "Image not found");
     }
 
@@ -643,11 +653,11 @@ const getImageComments = AsyncHandler(async(req, res) => {
         );
 });
 
-const getImageLikes = AsyncHandler(async(req, res) => {
+const getImageLikes = AsyncHandler(async (req, res) => {
 
     const image = await Image.findById(req.params?.id);
 
-    if(!image) {
+    if (!image) {
         throw new ApiError(404, "Image not found");
     }
 
@@ -668,18 +678,18 @@ const getImageLikes = AsyncHandler(async(req, res) => {
         );
 });
 
-const getUserFollowers = AsyncHandler(async(req, res) => {
-
+const getUserFollowers = AsyncHandler(async (req, res) => {
+    
     const profileUser = await User.findById(req.params?.id);
-
-    if(!profileUser) {
+    
+    if (!profileUser) {
         throw new ApiError(404, "User not found");
     }
 
     const followers = await Follow.find({
         following: profileUser._id
     })
-    .populate("follower", "userName fullName avatar");
+        .populate("follower", "userName fullName avatar");
 
     return res
         .status(200)
@@ -695,18 +705,18 @@ const getUserFollowers = AsyncHandler(async(req, res) => {
         );
 });
 
-const getUserFollowing = AsyncHandler(async(req, res) => {
+const getUserFollowing = AsyncHandler(async (req, res) => {
 
     const profileUser = await User.findById(req.params?.id);
 
-    if(!profileUser) {
+    if (!profileUser) {
         throw new ApiError(404, "User not found");
     }
 
     const following = await Follow.find({
         follower: profileUser._id
     })
-    .populate("following", "userName fullName avatar");
+        .populate("following", "userName fullName avatar");
 
     return res
         .status(200)
@@ -722,10 +732,10 @@ const getUserFollowing = AsyncHandler(async(req, res) => {
         );
 });
 
-const getUserProfileDetails = AsyncHandler(async(req, res) => {
+const getUserProfileDetails = AsyncHandler(async (req, res) => {
     const { userName } = req.params;
 
-    if(!userName?.trim()) {
+    if (!userName?.trim()) {
         throw new ApiError(400, "Username is Missing");
     }
 
@@ -748,7 +758,7 @@ const getUserProfileDetails = AsyncHandler(async(req, res) => {
                 foreignField: 'following',
                 as: 'followers'
             }
-        }, 
+        },
         {
             $addFields: {
                 followersCount: {
@@ -761,7 +771,7 @@ const getUserProfileDetails = AsyncHandler(async(req, res) => {
 
                 isFollowing: {
                     $cond: {
-                        if: {$in: [req.user?._id, '$following.following']},
+                        if: { $in: [req.user?._id, '$following.following'] },
                         then: true,
                         else: false
                     }
@@ -782,29 +792,29 @@ const getUserProfileDetails = AsyncHandler(async(req, res) => {
 
     ]);
 
-    if(!profile?.length) {
+    if (!profile?.length) {
         throw new ApiError(400, 'profile does not exist');
     }
 
     return res
-    .status(200)
-    .json(
-        new ApiResponse(
-            200,
-            profile[0],
-            'User profile fetched successfully'
-        )
-    );
+        .status(200)
+        .json(
+            new ApiResponse(
+                200,
+                profile[0],
+                'User profile fetched successfully'
+            )
+        );
 
 });
 
-const getUserPosts = AsyncHandler(async(req, res) => {
+const getUserPosts = AsyncHandler(async (req, res) => {
 
     const { userId } = req.params;
 
     const user = await User.findById(userId);
 
-    if(!user) {
+    if (!user) {
         throw new ApiError(404, "User not found");
     }
 
@@ -813,22 +823,22 @@ const getUserPosts = AsyncHandler(async(req, res) => {
         .sort({ createdAt: -1 });
 
     return res
-    .status(200)
-    .json(
-        new ApiResponse(
-            200,
-            posts,
-            "User posts fetched successfully"
-        )
-    );
+        .status(200)
+        .json(
+            new ApiResponse(
+                200,
+                posts,
+                "User posts fetched successfully"
+            )
+        );
 
 });
 
-const exploreImage = AsyncHandler(async(req, res) => {
+const exploreImage = AsyncHandler(async (req, res) => {
 
     const images = await Image.aggregate([
         {
-            $sample: {size: 100}
+            $sample: { size: 100 }
         },
         {
             $lookup: {
@@ -850,30 +860,46 @@ const exploreImage = AsyncHandler(async(req, res) => {
     ]);
 
     return res
-    .status(200)
-    .json(
-        new ApiResponse(
-            200,
-            images,
-            "images fetched successfully"
-        )
-    )
+        .status(200)
+        .json(
+            new ApiResponse(
+                200,
+                images,
+                "images fetched successfully"
+            )
+        );
+});
+
+const getMyProfile = AsyncHandler(async (req, res) => {
+    if (!req.user?._id) {
+        throw new ApiError(401, "Unauthorized Access");
+    }
+    return res
+        .status(200)
+        .json(
+            new ApiResponse(
+                200,
+                req.user,
+                "User fetched Successfully"
+            )
+        );
 });
 
 
-export { 
+export {
     //user controllers
-    register, 
-    loginUser, 
-    logoutUser, 
-    updateTokens, 
-    updatePassword, 
-    updateUserNameAndFullName, 
+    register,
+    loginUser,
+    logoutUser,
+    updateTokens,
+    updatePassword,
+    updateUserNameAndFullName,
     updateAvatar,
     getUserFollowers,
     getUserFollowing,
     getUserProfileDetails,
     getMyPosts,
+    getMyProfile,
     //image controllers
     exploreImage,
     getUserPosts,
