@@ -1,0 +1,220 @@
+
+* {
+    box-sizing: border-box;
+}
+
+.createpage-dash-board {
+    min-height: 100vh;
+    width: 100%;
+    padding: 30px 10px;
+    background-color: #f8f8fa;
+}
+
+/* Header */
+
+.createpage-header {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px 30px;
+    background-color: white;
+    border-radius: 12px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
+    margin-bottom: 35px;
+}
+
+/* Profile */
+
+.createpage-profile {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.createpage-user-details {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.createpage-user-avatar {
+    height: 55px;
+    width: 55px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid rgb(231, 14, 75);
+}
+
+#user-name {
+    font-size: 18px;
+    font-weight: 600;
+    color: #252525;
+}
+
+.createpage-follow-details {
+    display: flex;
+    gap: 20px;
+    color: #666;
+    font-size: 14px;
+}
+
+/* Navigation buttons */
+
+.createpage-navigate-buttons {
+    display: flex;
+    gap: 12px;
+}
+
+.createpage-navigate-buttons button {
+    padding: 11px 20px;
+    border: 1px solid #e7e7e7;
+    border-radius: 7px;
+    background-color: white;
+    color: #333;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.createpage-navigate-buttons button:hover {
+    background-color: rgb(231, 14, 75);
+    color: white;
+    border-color: rgb(231, 14, 75);
+}
+
+/* Create Post Form */
+
+#create-post-form {
+    width: 100%;
+    max-width: 900px;
+    margin: 40px auto;
+    padding: 35px;
+    background-color: white;
+    border-radius: 12px;
+    box-shadow: 0 3px 15px rgba(0, 0, 0, 0.07);
+
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 25px;
+}
+
+/* Image Upload */
+
+
+/* Image Upload Box */
+
+.upload-box {
+    width: 100%;
+    min-height: 280px;
+    border: 2px dashed #d5d5d5;
+    border-radius: 10px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 20px;
+    padding: 20px;
+    background-color: #fafafa;
+    overflow: hidden;
+    transition: 0.2s ease;
+}
+
+.upload-box:hover {
+    border-color: rgb(231, 14, 75);
+    background-color: #fff8fa;
+}
+
+/* File Input */
+
+.upload-box input[type="file"] {
+    max-width: 100%;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+/* Image Preview */
+
+.upload-box img {
+    display: block;
+    width: 100%;
+    max-height: 300px;
+    object-fit: contain;
+    border-radius: 8px;
+}
+
+
+/* Post Details */
+
+#post-details {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+#post-details input {
+    width: 100%;
+    padding: 13px 15px;
+    border: 1px solid #ddd;
+    border-radius: 7px;
+    outline: none;
+    font-size: 14px;
+}
+
+#post-details input:focus {
+    border-color: rgb(231, 14, 75);
+    box-shadow: 0 0 0 2px rgba(231, 14, 75, 0.1);
+}
+
+/* Create Button */
+
+#create-post-form button[type="submit"] {
+    grid-column: 1 / -1;
+    width: 100%;
+    padding: 13px;
+    background-color: rgb(231, 14, 75);
+    color: white;
+    border: none;
+    border-radius: 7px;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+#create-post-form button[type="submit"]:hover {
+    background-color: rgb(195, 10, 63);
+}
+
+/* Responsive Layout */
+
+@media (max-width: 650px) {
+    #create-post-form {
+        grid-template-columns: 1fr;
+        padding: 22px;
+    }
+
+    #create-post-form button[type="submit"] {
+        grid-column: 1;
+    }
+}
+
+
+
+#image-input {
+    display: none;
+}
+
+.upload-box {
+    cursor: pointer;
+}
+
+
+#loading {
+    font-family: 'Franklin Gothic Medium', 'Arial Narrow', Arial, sans-serif;
+    font-size: large;
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+}
