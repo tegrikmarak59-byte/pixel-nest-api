@@ -13,6 +13,7 @@ function CreatePost({ loginUser, setLoginUser }) {
 
     const [selectedFile, setSelectedFile] = useState(null);
     const [previewUrl, setPreviewUrl] = useState(null);
+    const [loading, setLoading] = useState('notLoading')
 
 
     console.log(loginUser?.id);
@@ -22,15 +23,26 @@ function CreatePost({ loginUser, setLoginUser }) {
 
         const formData = new FormData(e.target);
         const details = Array.from(formData.entries());
-        if (details[0][1] && details[1][1] && details[2][1] && details[3][1]) {
-            try {
-                const response = await api.post('/image', formData);
-                console.log(response);
-            } catch (error) {
-                console.log(error.message);
-            }
+        if (!details[0][1] || !details[1][1] || !details[2][1] || !details[3][1]) {
+            console.log("Invalid Input");
+            return;
         }
-        console.log("invalid inputs");
+
+        try {
+            setLoading('loading');
+            const response = await api.post('/image', formData);
+            console.log(response);
+            setLoading('loaded');
+            setTimeout(() => {
+                setLoading('notLoading');
+            }, 2000);
+        } catch (error) {
+            console.log("Upload failed: " + error);
+            setLoading('ulpoadfailed');
+            setTimeout(() => {
+                setLoading('notLoading');
+            }, 2000);
+        }
     }
 
     const handleFileChange = (e) => {
@@ -87,7 +99,9 @@ function CreatePost({ loginUser, setLoginUser }) {
                     </div>
                 </div>
                 <div className="createpage-navigate-buttons">
-                    <button id='createpage-navigate-to-my-post'>My Posts</button>
+                    <button
+                        id='createpage-navigate-to-my-post'
+                        onClick={() => navigate('/dashboard')}>My Posts</button>
                     <button id='createpage-navigate-to-saved-post'>Saved posts</button>
                     <button id='createpage-navigate-to-liked-post'>Liked Posts</button>
                 </div>
@@ -113,7 +127,10 @@ function CreatePost({ loginUser, setLoginUser }) {
                 </div>
                 <button type='submit'>Create</button>
             </form>
-            <div id='loading'>Uploading....</div>
+
+            {loading === 'loading' && (<div id='loading'>Uploading....</div>)}
+            {loading === 'loaded' && (<div id='loading'>Uploaded!</div>)}
+            {loading === 'ulpoadfailed' && (<div id='loading'>Uploaded Failed Try again.</div>)}
         </div>
     );
 }

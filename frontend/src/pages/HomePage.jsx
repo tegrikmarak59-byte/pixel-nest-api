@@ -162,7 +162,7 @@ function Header({ login, setLogin, setLoginUser, loginUser, fetchFeed, setRegist
                                 src={loginUser.avatar}
                                 onClick={() => navigate('/dashboard')}>
                             </img>
-                            <h4>{loginUser.name}</h4>
+                            <p>{loginUser.name}</p>
                         </div>
                         <button className='logout-button' onClick={async () => {
                             await api.post('/user/logout');

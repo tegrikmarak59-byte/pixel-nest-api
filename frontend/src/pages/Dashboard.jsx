@@ -53,7 +53,6 @@ function DashBoard({ loginUser, setLoginUser }) {
                     </div>
                 </div>
                 <div className="navigate-buttons">
-                    <button id='navigate-to-my-post'>My Posts</button>
                     <button id='navigate-to-saved-post'>Saved posts</button>
                     <button id='navigate-to-liked-post'>Liked Posts</button>
                     <button id='navigate-to-create-post' onClick={() => navigate('/create')}>Create a Post</button>

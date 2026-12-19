@@ -1,11 +1,9 @@
-
 /* Dashboard */
 .dash-board {
     min-height: 100vh;
-    padding: 30px 5%;
-    background-color: #f8f8fa;
-    box-sizing: border-box;
-    font-family: Arial, sans-serif;
+    width: 100%;
+    padding: 30px 10px;
+    background-color: #f3f2f2;
 }
 
 /* Header */
@@ -35,15 +33,14 @@
 }
 
 .dash-board .user-avatar {
-    width: 65px;
-    height: 65px;
+    width: 50px;
+    height: 50px;
     border-radius: 50%;
     object-fit: cover;
-    border: 2px solid #e70e4b;
 }
 
 .dash-board #user-name {
-    font-size: 18px;
+    font-size: 15px;
     font-weight: 600;
     color: #252525;
     margin: 0;

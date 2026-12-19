@@ -1,4 +1,3 @@
-
 /* =====================================
    PIXEL-NEST — HOME / EXPLORE PAGE
 ===================================== */
@@ -60,15 +59,18 @@
     gap: 13px;
 }
 
+.app .avatar-name p {
+    font-size: 15px;
+    font-weight: 600;
+    color: #252525;
+    margin: 0;
+}
+
 .app .avatar {
-    width: 48px;
-    height: 48px;
+    width: 50px;
+    height: 50px;
     border-radius: 50%;
     object-fit: cover;
-    border: 2px solid var(--primary);
-
-    cursor: pointer;
-    transition: transform 0.2s ease;
 }
 
 .app .avatar:hover {
@@ -321,7 +323,7 @@
 
 /* Input fields */
 
-.app .register-form > div {
+.app .register-form>div {
     width: 100%;
 }
 

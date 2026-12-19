@@ -282,14 +282,19 @@ const uploadImage = AsyncHandler(async (req, res) => {
     if (!localImagePath) {
         throw new ApiError(400, "image file not found");
     }
-
     const user = await User.findById(req.user?._id);
 
     if (!user) {
         throw new ApiError(401, "Unauthorized Access");
     }
 
-    const uploadedimage = await uploadCloudinary(localImagePath);
+    let uploadedimage;
+
+    try {
+        uploadedimage = await uploadCloudinary(localImagePath);
+    } catch (error) {
+        console.log(error.message);
+    }
 
     if (!uploadedimage) {
         throw new ApiError(400, "Upload Failed");

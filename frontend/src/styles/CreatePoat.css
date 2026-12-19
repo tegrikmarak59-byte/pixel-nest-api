@@ -1,13 +1,15 @@
 
 * {
     box-sizing: border-box;
+    margin: 0%;
+    padding: 0%;
 }
 
 .createpage-dash-board {
     min-height: 100vh;
     width: 100%;
     padding: 30px 10px;
-    background-color: #f8f8fa;
+    background-color: #f3f2f2;
 }
 
 /* Header */
@@ -38,18 +40,19 @@
     gap: 12px;
 }
 
+
 .createpage-user-avatar {
-    height: 55px;
-    width: 55px;
+    width: 50px;
+    height: 50px;
     border-radius: 50%;
     object-fit: cover;
-    border: 2px solid rgb(231, 14, 75);
 }
 
 #user-name {
-    font-size: 18px;
+    font-size: 15px;
     font-weight: 600;
     color: #252525;
+    margin: 0;
 }
 
 .createpage-follow-details {
@@ -211,10 +214,18 @@
 
 
 #loading {
+    height: 5vh;
+    width: 30vw;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 5px;
     font-family: 'Franklin Gothic Medium', 'Arial Narrow', Arial, sans-serif;
     font-size: large;
     position: fixed;
     top: 50%;
     left: 50%;
     transform: translate(-50%, -50%);
+    color: #f5f5f5;
+    background-color: #d81660;
 }
