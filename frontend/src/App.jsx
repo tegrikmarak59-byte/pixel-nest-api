@@ -9,7 +9,6 @@ import { api, setAccessToken } from './api.js';
 
 
 function App() {
-  const [feed, setFeed] = useState([]);
   const [login, setLogin] = useState(false);
   const [loginUser, setLoginUser] = useState({
     id: '',
@@ -17,16 +16,20 @@ function App() {
     avatar: '',
     email: ''
   });
+  const [feed, setFeed] = useState([]);
+  const [loading, setLoading] = useState('feedLoading');
 
   const fetchFeed = async () => {
-    try {
-      const response = (await api.get('/image/explore')).data;
-      setFeed(response.data);
-    } catch (error) {
-      console.log(error.message);
+        try {
+          setLoading('feedLoading');
+            const response = (await api.get('/image/explore')).data;
+            setFeed(response.data);
+            setLoading('feedLoaded');
+        } catch (error) {
+            console.log(error.message);
+            setLoading('feedLoadFailed');
+        }
     }
-  }
-
 
   useEffect(() => {
     const refreshTokenOnReload = async () => {
@@ -65,8 +68,9 @@ function App() {
             loginUser={loginUser}
             setLoginUser={setLoginUser}
             setLogin={setLogin}
+            feed={feed}
             fetchFeed={fetchFeed}
-            feed={feed} />
+            loading={loading}/>
         } />
         <Route path="/post" element={
           <ExploreImagesPage

@@ -101,7 +101,7 @@ function CreatePost({ loginUser, setLoginUser }) {
                 <div className="createpage-navigate-buttons">
                     <button
                         id='createpage-navigate-to-my-post'
-                        onClick={() => navigate('/dashboard')}>My Posts</button>
+                        onClick={() => navigate(-1)}>My Posts</button>
                     <button id='createpage-navigate-to-saved-post'>Saved posts</button>
                     <button id='createpage-navigate-to-liked-post'>Liked Posts</button>
                 </div>

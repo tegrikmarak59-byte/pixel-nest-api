@@ -1,8 +1,8 @@
-import { useState, useRef } from 'react'
+import { useState, useRef, useEffect } from 'react'
 import '../styles/HomePage.css'
 import { api, setAccessToken } from '../api.js';
 import { useNavigate } from 'react-router-dom';
-
+import defaultAvatar from '../assets/default-avatar.png';
 
 function RegisterForm({ registerFormVisiblity, setRegisterFormVisiblity }) {
 
@@ -158,13 +158,13 @@ function Header({ login, setLogin, setLoginUser, loginUser, fetchFeed, setRegist
                     (<div className='user-profile'>
                         <div className='avatar-name'>
                             <img
-                                className='avatar' 
-                                src={loginUser.avatar}
+                                className='avatar'
+                                src={loginUser.avatar || defaultAvatar}
                                 onClick={() => navigate('/dashboard')}>
                             </img>
                             <p>{loginUser.name}</p>
                         </div>
-                        <button className='logout-button' onClick={async () => {
+                        <button className='home-logout-button' onClick={async () => {
                             await api.post('/user/logout');
                             setLogin(false);
                             setLoginUser(null);
@@ -181,7 +181,7 @@ function Header({ login, setLogin, setLoginUser, loginUser, fetchFeed, setRegist
 }
 
 
-function Explore({ feed }) {
+function Explore({ feed, loading }) {
 
     const navigate = useNavigate();
     const HandleClick = (post) => {
@@ -189,28 +189,41 @@ function Explore({ feed }) {
             state: post,
         });
     }
-    return (
-        <div className='explore-section'>
-            {
-                feed.map((post) => {
-                    return (
-                        <div className='post-card' key={post._id} onClick={() => { HandleClick(post) }}>
-                            <div className='post-image'>
-                                <img src={post.imageUrl} />
+    if (loading === 'feedLoaded') {
+        console.log("loaded");
+        return (
+            <div className='explore-section'>
+                {
+                    feed.map((post) => {
+                        return (
+                            <div className='post-card' key={post._id} onClick={() => { HandleClick(post) }}>
+                                <div className='post-image'>
+                                    <img src={post.imageUrl} />
+                                </div>
+                                <div post='post-details' className='post-details'>
+                                    <img src={post.owner.avatar || defaultAvatar} alt="User avatar" />
+                                    <p>{post.title}</p>
+                                </div>
                             </div>
-                            <div post='post-details' className='post-details'>
-                                <img src={post.owner.avatar} />
-                                <p>{post.title}</p>
-                            </div>
-                        </div>
-                    );
-                })
-            }
-        </div>
-    );
+                        );
+                    })
+                }
+            </div>
+        );
+    } else if(loading === 'feedLoading') {
+        console.log("loading");
+        return (
+            <h1 id='loading'>Loading...</h1>
+        );
+    } else {
+        console.log("loading failed");
+        return (
+            <h1 class='loading'>Check Your Internet Connection</h1>
+        );
+    }
 }
 
-function HomePage({ login, loginUser, setLoginUser, setLogin, fetchFeed, feed }) {
+function HomePage({ login, loginUser, setLoginUser, setLogin, fetchFeed, feed, loading }) {
     const [registerFormVisiblity, setRegisterFormVisiblity] = useState(false);
     const [loginFormVisiblity, setLoginFormVisiblity] = useState(false);
 
@@ -240,6 +253,7 @@ function HomePage({ login, loginUser, setLoginUser, setLogin, fetchFeed, feed })
             />
             <Explore
                 feed={feed}
+                loading={loading}
             />
         </div>
 

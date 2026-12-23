@@ -27,6 +27,8 @@ userRoute.route("/register").post(
 userRoute.route("/login").post(loginUser);
 userRoute.route("/refresh-token").post(updateTokens);
 userRoute.route("/profile").get(getUserProfileDetails);
+userRoute.route("/:id/followers").get(AuthenticateUser, getUserFollowers);
+userRoute.route("/:id/following").get(AuthenticateUser, getUserFollowing);
 
 
 
@@ -37,8 +39,6 @@ userRoute.route("/profile").patch(AuthenticateUser, updateUserNameAndFullName);
 userRoute.route("/update-avater").patch(AuthenticateUser, upload.single("avatar"), updateAvatar);
 userRoute.route("/me").get(AuthenticateUser, getMyProfile);
 userRoute.route("/me/posts").get(AuthenticateUser, getMyPosts);
-userRoute.route("/:id/followers").get(AuthenticateUser, getUserFollowers);
-userRoute.route("/:id/following").get(AuthenticateUser, getUserFollowing);
 
 
 export { userRoute };

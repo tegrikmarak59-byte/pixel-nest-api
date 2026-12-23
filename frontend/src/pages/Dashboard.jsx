@@ -2,6 +2,7 @@ import { api } from '../api';
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import '../styles/Dashboard.css';
+import defaultAvatar from '../assets/default-avatar.png';
 
 function DashBoard({ loginUser, setLoginUser }) {
 
@@ -38,13 +39,13 @@ function DashBoard({ loginUser, setLoginUser }) {
             }
         }
         getMyDetails();
-    }, []);
+    });
     return (
         <div className="dash-board">
             <div className='header'>
                 <div className="profile">
                     <div className="user-details">
-                        <img className="user-avatar" src={loginUser.avatar}></img>
+                        <img className="user-avatar" src={loginUser.avatar || defaultAvatar}></img>
                         <p id="user-name">{loginUser.name}</p>
                     </div>
                     <div className="follow-details">
@@ -60,24 +61,31 @@ function DashBoard({ loginUser, setLoginUser }) {
             </div>
             <div>
                 {/* {defalut page: My Posts} */}
-                <div className='my-posts'>
-                    {
-                        myPost.map((post) => {
-                            
-                            return (
-                                <div className='post-card' key={post._id} onClick={() => { HandleClick(post) }}>
-                                    <div className='post-image'>
-                                        <img src={post.imageUrl} />
+                {(myPost.length !== 0) ?
+
+                    (<div className='my-posts'>
+                        {
+                            myPost.map((post) => {
+
+                                return (
+                                    <div className='post-card' key={post._id} onClick={() => { HandleClick(post) }}>
+                                        <div className='post-image'>
+                                            <img src={post.imageUrl} />
+                                        </div>
+                                        <div post='post-details' className='post-details'>
+                                            <img src={loginUser.avatar || defaultAvatar} />
+                                            <p>{post.title}</p>
+                                        </div>
                                     </div>
-                                    <div post='post-details' className='post-details'>
-                                        <img src={loginUser.avatar} />
-                                        <p>{post.title}</p>
-                                    </div>
-                                </div>
-                            );
-                        })
-                    }
-                </div>
+                                );
+                            })
+                        }
+                    </div>) :
+
+                    (<div className="empty-posts">
+                        <p>No Posts Created Yet</p>
+                    </div>)
+                }
             </div>
         </div>
     );

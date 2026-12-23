@@ -517,7 +517,7 @@ const unlikeImage = AsyncHandler(async (req, res) => {
 
 
 const followUser = AsyncHandler(async (req, res) => {
-
+    console.log(req.params?.id);
     const toFollowUser = await User.findById(req.params?.id);
     if (!toFollowUser) {
         throw new ApiError(404, "User not found");
