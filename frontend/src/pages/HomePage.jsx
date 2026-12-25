@@ -94,6 +94,7 @@ function LoginForm({ setLoginUser, setLogin, loginFormVisiblity, setLoginFormVis
             if (response.data?.data?.accessToken) {
                 setAccessToken(response.data?.data?.accessToken);
                 const user = {
+                    id: response.data?.data?.user?._id,
                     name: response.data?.data?.user?.userName,
                     avatar: response.data?.data?.user?.avatar || null,
                     email: response.data?.data?.user?.email

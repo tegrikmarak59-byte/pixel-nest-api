@@ -15,8 +15,10 @@ function DashBoard({ loginUser, setLoginUser }) {
     const navigate = useNavigate();
 
     console.log(loginUser?.id);
+
     const HandleClick = (post) => {
-        navigate('/post', {
+        console.log(post);
+        navigate('/dashboard/explore', {
             state: post
         });
     }

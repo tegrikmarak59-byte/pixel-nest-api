@@ -2,8 +2,9 @@ import './App.css';
 import { BrowserRouter, Routes, Route, useNavigate } from 'react-router-dom';
 import HomePage from './pages/HomePage';
 import Dashboard from './pages/Dashboard';
-import CreatePost from './pages/CreatePoat'
+import CreatePost from './pages/CreatePoat';
 import ExploreImagesPage from './pages/ExploreImagesPage';
+import ExploreMyPosts from './pages/ExploreMyPostPage';
 import { useState, useEffect } from 'react';
 import { api, setAccessToken } from './api.js';
 
@@ -20,16 +21,16 @@ function App() {
   const [loading, setLoading] = useState('feedLoading');
 
   const fetchFeed = async () => {
-        try {
-          setLoading('feedLoading');
-            const response = (await api.get('/image/explore')).data;
-            setFeed(response.data);
-            setLoading('feedLoaded');
-        } catch (error) {
-            console.log(error.message);
-            setLoading('feedLoadFailed');
-        }
+    try {
+      setLoading('feedLoading');
+      const response = (await api.get('/image/explore')).data;
+      setFeed(response.data);
+      setLoading('feedLoaded');
+    } catch (error) {
+      console.log(error.message);
+      setLoading('feedLoadFailed');
     }
+  }
 
   useEffect(() => {
     const refreshTokenOnReload = async () => {
@@ -70,7 +71,7 @@ function App() {
             setLogin={setLogin}
             feed={feed}
             fetchFeed={fetchFeed}
-            loading={loading}/>
+            loading={loading} />
         } />
         <Route path="/post" element={
           <ExploreImagesPage
@@ -88,6 +89,12 @@ function App() {
             loginUser={loginUser}
             setLoginUser={setLoginUser} />
         } />
+        <Route path='/dashboard/explore' element={
+          <ExploreMyPosts
+          login={login}
+            loginUser={loginUser} />
+        } />
+
       </Routes>
     </BrowserRouter >
   )
