@@ -1,0 +1,955 @@
+
+/* =========================================
+   PIXEL-NEST - POST DETAILS PAGE
+========================================= */
+
+.post-details-page {
+    min-height: 100vh;
+    width: 100%;
+    padding-bottom: 20px;
+    box-sizing: border-box;
+    background: #0d0e13;
+    color: #f5f5f7;
+    font-family: Arial, sans-serif;
+}
+
+/* =========================================
+   HEADER
+========================================= */
+
+.post-details-page .header-section {
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+    width: 100%;
+    padding: 7px 16px;
+    box-sizing: border-box;
+    background: #0d0e13;
+}
+
+.post-details-page .home-header-content {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    width: 100%;
+}
+
+.post-details-page .logo {
+    display: flex;
+    align-items: center;
+    flex-shrink: 0;
+}
+
+.post-details-page #logo {
+    width: 105px;
+    height: 35px;
+    object-fit: contain;
+}
+
+.post-details-page .search {
+    flex: 1;
+    min-width: 0;
+}
+
+.post-details-page .search input {
+    width: 100%;
+    height: 38px;
+    padding: 0 15px;
+    border: 1px solid #292b38;
+    border-radius: 25px;
+    outline: none;
+    background: #1b1d28;
+    color: white;
+    font-size: 12px;
+    box-sizing: border-box;
+}
+
+.post-details-page .search input:focus {
+    border-color: #7547e8;
+}
+
+.post-details-page .search input::placeholder {
+    color: #9293a1;
+}
+
+/* =========================================
+   LOGGED-IN USER
+========================================= */
+
+.post-details-page .login-user {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    flex-shrink: 0;
+}
+
+.post-details-page #login-user-avatar {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    object-fit: cover;
+    background: white;
+}
+
+.post-details-page .login-user button {
+    width: 23px;
+    height: 23px;
+    border: none;
+    border-radius: 7px;
+    background: #242533;
+    color: white;
+    font-size: 17px;
+    cursor: pointer;
+}
+
+.post-details-page .login-user button:hover {
+    background: #49346e;
+}
+
+/* =========================================
+   USER DROPDOWN
+========================================= */
+
+.post-details-page .more-action {
+    position: absolute;
+    top: calc(100% + 7px);
+    right: 0;
+    z-index: 1100;
+    width: 210px;
+    padding: 14px;
+    border: 1px solid #303143;
+    border-radius: 11px;
+    background: #1b1d28;
+    box-shadow: 0 10px 25px rgba(0,0,0,.4);
+}
+
+.post-details-page .more-action-profile {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding-bottom: 12px;
+    border-bottom: 1px solid #343542;
+}
+
+.post-details-page #user-avatar {
+    width: 45px;
+    height: 45px;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+.post-details-page #user-name {
+    margin: 8px 0 3px;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.post-details-page #user-email {
+    margin: 0;
+    color: #a3a3b2;
+    font-size: 11px;
+}
+
+.post-details-page #log-out {
+    width: 100%;
+    margin-top: 11px;
+    padding: 9px;
+    border: none;
+    border-radius: 7px;
+    background: #38222b;
+    color: #ff777f;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+/* =========================================
+   BACK BUTTON
+========================================= */
+
+.post-details-page #back-button {
+    display: block;
+    margin: 5px 16px 10px;
+    padding: 4px 0;
+    border: none;
+    background: transparent;
+    color: #aaaaba;
+    font-size: 12px;
+    cursor: pointer;
+}
+
+.post-details-page #back-button:hover {
+    color: white;
+}
+
+/* =========================================
+   MAIN POST LAYOUT
+========================================= */
+
+.post-details-page .main-post-section {
+    display: grid;
+    grid-template-columns: minmax(0, 38%) minmax(0, 1fr);
+    align-items: stretch;
+    gap: 17px;
+
+    width: 100%;
+    height: clamp(420px, 68vh, 620px);
+
+    padding: 0 16px;
+    box-sizing: border-box;
+}
+
+/* =========================================
+   MAIN POST IMAGE CONTAINER
+========================================= */
+
+.post-details-page .post-image-section {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 100%;
+    height: 100%;
+    min-width: 0;
+    min-height: 0;
+
+    overflow: hidden;
+    border-radius: 10px;
+    background: #14151e;
+}
+
+.post-details-page .post-imgae-content {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    min-width: 0;
+
+    overflow: hidden;
+}
+
+/* Actual image - compact and centered */
+
+.post-details-page #selected-post {
+    display: block;
+
+    width: auto;
+    height: auto;
+
+    max-width: 100%;
+    max-height: 100%;
+
+    object-fit: contain;
+    object-position: center;
+
+    border-radius: 9px;
+}
+
+/* =========================================
+   RIGHT SIDE DETAILS
+========================================= */
+
+.post-details-page .comment-and-detail-section {
+    display: flex;
+    flex-direction: column;
+
+    width: 100%;
+    height: 100%;
+    min-width: 0;
+    min-height: 0;
+}
+
+.post-details-page .detail-section {
+    width: 100%;
+    flex-shrink: 0;
+}
+
+.post-details-page .detail-section-content {
+    padding: 0 2px 7px;
+}
+
+/* =========================================
+   POST OWNER AND BUTTONS
+========================================= */
+
+.post-details-page .post-owner-and-buttons {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.post-details-page .owner-details {
+    display: grid;
+    grid-template-columns: 31px auto;
+    grid-template-rows: 16px 14px;
+    column-gap: 7px;
+    align-items: center;
+}
+
+.post-details-page #main-post-owner {
+    grid-row: 1 / 3;
+    width: 31px;
+    height: 31px;
+    border-radius: 50%;
+    object-fit: cover;
+    background: #343542;
+}
+
+.post-details-page #main-post-owner-name {
+    margin: 0;
+    align-self: end;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.post-details-page #main-post-owner-username {
+    margin: 0;
+    align-self: start;
+    color: #9293a1;
+    font-size: 10px;
+}
+
+/* =========================================
+   FOLLOW / LIKE / SAVE BUTTONS
+========================================= */
+
+.post-details-page .main-post-buttons {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.post-details-page .main-post-buttons button {
+    padding: 7px 14px;
+    border: none;
+    border-radius: 25px;
+    background: #1b1d28;
+    color: #e8e5f0;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: .2s;
+}
+
+.post-details-page #follow-button {
+    background: #873cf5;
+    color: white;
+}
+
+.post-details-page #follow-button:hover {
+    background: #a05bff;
+}
+
+.post-details-page #like-button:hover,
+.post-details-page #save-button:hover {
+    background: #34244e;
+    color: #c5a1ff;
+}
+
+/* =========================================
+   POST TITLE AND COUNTS
+========================================= */
+
+.post-details-page .main-post-title-and-likecomment-count {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 5px;
+    margin-top: 10px;
+}
+
+.post-details-page .main-post-title {
+    min-width: 0;
+}
+
+.post-details-page #post-title {
+    margin: 0;
+    color: #f5f5f7;
+    font-size: 21px;
+    font-weight: 700;
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+}
+
+.post-details-page .main-post-title-likecomment-count {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #9293a1;
+    font-size: 10px;
+}
+
+.post-details-page .main-post-title-likecomment-count p {
+    margin: 0;
+}
+
+/* =========================================
+   DESCRIPTION
+========================================= */
+
+.post-details-page .main-post-description {
+    margin-top: 9px;
+}
+
+.post-details-page #description {
+    margin: 0;
+    color: #b7b7c4;
+    font-size: 12px;
+    line-height: 1.45;
+}
+
+/* =========================================
+   COMMENT SECTION
+========================================= */
+
+.post-details-page .comment-section {
+    display: flex;
+    flex-direction: column;
+
+    flex: 1;
+    min-height: 0;
+    width: 100%;
+
+    margin-top: 11px;
+    padding: 11px;
+    box-sizing: border-box;
+
+    border: 1px solid #292b38;
+    border-radius: 10px;
+    background: #14151e;
+    overflow: hidden;
+}
+
+.post-details-page .comment-section-content {
+    display: flex;
+    flex-direction: column;
+
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+}
+
+.post-details-page .comment-section-header {
+    flex-shrink: 0;
+}
+
+.post-details-page .comment-section-header > p {
+    margin: 0 0 8px;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+/* =========================================
+   COMMENT INPUT
+========================================= */
+
+.post-details-page .comment-input-and-button {
+    display: flex;
+    align-items: flex-end;
+    gap: 8px;
+    margin-bottom: 8px;
+}
+
+/* Auto-growing textarea */
+
+.post-details-page #comment-input {
+    display: block;
+
+    flex: 1;
+    width: 100%;
+
+    height: 36px;
+    min-height: 36px;
+    max-height: 105px;
+
+    padding: 9px 13px;
+    box-sizing: border-box;
+
+    resize: none;
+    overflow-y: auto;
+
+    border: 1px solid #303143;
+    border-radius: 20px;
+    outline: none;
+
+    background: #1b1d28;
+    color: white;
+
+    font-family: Arial, sans-serif;
+    font-size: 12px;
+    line-height: 17px;
+
+    scrollbar-width: none;
+}
+
+.post-details-page #comment-input::-webkit-scrollbar {
+    display: none;
+}
+
+.post-details-page #comment-input:focus {
+    border-color: #7547e8;
+}
+
+.post-details-page #post-comment-button {
+    flex-shrink: 0;
+    height: 36px;
+    padding: 0 17px;
+
+    border: none;
+    border-radius: 22px;
+
+    background: #873cf5;
+    color: white;
+
+    font-size: 11px;
+    cursor: pointer;
+}
+
+.post-details-page #post-comment-button:hover {
+    background: #a05bff;
+}
+
+/* =========================================
+   COMMENTS LIST
+========================================= */
+
+.post-details-page .comments {
+    display: flex;
+    flex-direction: column;
+
+    flex: 1;
+    min-height: 0;
+
+    padding: 4px 8px;
+    overflow-y: auto;
+
+    border-radius: 7px;
+    background: #1b1d28;
+
+    scrollbar-width: thin;
+    scrollbar-color: #454454 transparent;
+}
+
+.post-details-page .comments::-webkit-scrollbar {
+    width: 4px;
+}
+
+.post-details-page .comments::-webkit-scrollbar-thumb {
+    border-radius: 10px;
+    background: #454454;
+}
+
+.post-details-page .comments > .comment {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+
+    flex-shrink: 0;
+
+    padding: 8px 3px;
+    border-bottom: 1px solid #303143;
+}
+
+/* Comment owner */
+
+.post-details-page .comment-owner {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+}
+
+.post-details-page .comment-owner img {
+    width: 25px;
+    height: 25px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    object-fit: cover;
+    background: #343542;
+}
+
+.post-details-page .comment-owner p {
+    margin: 0;
+    color: #e5e5ec;
+    font-size: 15px;
+    font-weight: 600;
+}
+
+/* Comment text and time */
+
+.post-details-page .comments > .comment > .comment {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding-left: 32px;
+}
+
+.post-details-page .comments > .comment > .comment p {
+    margin: 0;
+}
+
+.post-details-page .comments > .comment > .comment p:first-child {
+    color: #a9a9b7;
+    font-size: 14px;
+    overflow-wrap: anywhere;
+}
+
+.post-details-page .comments > .comment > .comment p:last-child {
+    color: #777889;
+    font-size: 9px;
+    white-space: nowrap;
+}
+
+/* =========================================
+   SIMILAR POSTS
+========================================= */
+
+.post-details-page .similar-posts-heading {
+    margin: 17px 16px 11px;
+    color: #f5f5f7;
+    font-size: 19px;
+    font-weight: 700;
+}
+
+.post-details-page .guest-feed-section {
+    width: 100%;
+    padding: 0 16px;
+    box-sizing: border-box;
+}
+
+.post-details-page .guest-feed-grid {
+    width: 100%;
+    columns: 6;
+    column-gap: 10px;
+}
+
+.post-details-page .guest-feed-card {
+    position: relative;
+    display: inline-block;
+    width: 100%;
+    margin-bottom: 10px;
+    overflow: hidden;
+    break-inside: avoid;
+    border-radius: 9px;
+    background: transparent;
+    cursor: pointer;
+}
+
+.post-details-page .guest-feed-card > img {
+    display: block;
+    width: 100%;
+    height: auto;
+    object-fit: cover;
+    border-radius: 9px;
+    transition: transform .3s ease;
+}
+
+.post-details-page .guest-feed-card:hover > img {
+    transform: scale(1.02);
+}
+
+.post-details-page .guest-feed-card::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 65px;
+    background: linear-gradient(
+        to bottom,
+        rgba(0,0,0,.6),
+        transparent
+    );
+    pointer-events: none;
+    z-index: 1;
+}
+
+.post-details-page .guest-feed-card .post-details {
+    position: static;
+    display: block;
+    width: 100%;
+    padding: 5px 3px 1px;
+    box-sizing: border-box;
+    background: transparent;
+}
+
+.post-details-page .guest-feed-card .post-details #post-name {
+    margin: 0;
+    color: #f5f5f7;
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+}
+
+/* =========================================
+   SIMILAR POST OWNER - TOP LEFT
+========================================= */
+
+.post-details-page .guest-feed-card .post-owner {
+    position: absolute;
+    top: 7px;
+    left: 7px;
+    z-index: 5;
+
+    display: flex;
+    align-items: center;
+    gap: 5px;
+
+    width: auto;
+    max-width: calc(100% - 55px);
+
+    padding: 0;
+    margin: 0;
+
+    background: transparent;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .2s ease;
+}
+
+.post-details-page .guest-feed-card .post-owner img {
+    width: 23px;
+    height: 23px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+.post-details-page .guest-feed-card .post-owner p {
+    margin: 0;
+    color: white;
+    font-size: 9px;
+    font-weight: 600;
+    text-shadow: 0 1px 4px rgba(0,0,0,.8);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* =========================================
+   SIMILAR POST SAVE - TOP RIGHT
+========================================= */
+
+.post-details-page .guest-feed-card .save-post-onClick {
+    position: absolute;
+    top: 7px;
+    right: 7px;
+    z-index: 5;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+
+    background: rgba(15,15,25,.8);
+    backdrop-filter: blur(8px);
+
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(-4px);
+    transition: .2s;
+}
+
+.post-details-page .guest-feed-card .post-owner {
+    position: absolute;
+    top: 3px;
+    right: 5px;
+    z-index: 5;
+
+    width: 100px;
+    height: 28px;
+    border-radius: 10px;
+
+    backdrop-filter: blur(5px);
+
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(-4px);
+    transition: .2s;
+}
+
+.post-details-page .guest-feed-card .save-post-onClick img {
+    width: 14px;
+    height: 14px;
+    object-fit: contain;
+}
+
+.post-details-page .guest-feed-card:hover .post-owner,
+.post-details-page .guest-feed-card:hover .save-post-onClick {
+    opacity: 1;
+    pointer-events: auto;
+    transform: translateY(0);
+}
+
+/* =========================================
+   RESPONSIVE: LAPTOP
+========================================= */
+
+@media (max-width: 1200px) {
+    .post-details-page .guest-feed-grid {
+        columns: 4;
+    }
+
+    .post-details-page .main-post-section {
+        grid-template-columns: minmax(0, 36%) minmax(0, 1fr);
+    }
+}
+
+/* =========================================
+   RESPONSIVE: TABLET
+========================================= */
+
+@media (max-width: 950px) {
+    .post-details-page .post-owner-and-buttons {
+        align-items: flex-start;
+        flex-direction: row;
+    }
+
+    .post-details-page .guest-feed-grid {
+        columns: 3;
+    }
+}
+
+/* =========================================
+   RESPONSIVE: MOBILE
+========================================= */
+
+@media (max-width: 700px) {
+
+    .post-details-page .main-post-section {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 12px;
+
+        height: auto;
+        min-height: 0;
+        max-height: none;
+
+        padding: 0 12px;
+    }
+
+    .post-details-page .post-image-section {
+        height: 500px;
+    }
+
+    .post-details-page .post-imgae-content {
+        height: 100%;
+    }
+
+    .post-details-page #selected-post {
+        max-width: 90%;
+        max-height: 100%;
+        width: auto;
+        height: auto;
+        object-fit: contain;
+    }
+
+    .post-details-page .comment-and-detail-section {
+        height: auto;
+    }
+
+    .post-details-page .comment-section {
+        flex: initial;
+        min-height: 250px;
+    }
+
+    .post-details-page .comments {
+        max-height: 190px;
+    }
+
+    .post-details-page .post-owner-and-buttons {
+        flex-direction: row;
+        align-items: center;
+        flex-wrap: wrap;
+    }
+
+    .post-details-page .main-post-buttons {
+        flex: 1;
+    }
+
+    .post-details-page .main-post-buttons button {
+        flex: 1;
+    }
+
+    .post-details-page .guest-feed-section {
+        padding: 0 12px;
+    }
+
+    .post-details-page .guest-feed-grid {
+        columns: 2;
+        column-gap: 9px;
+    }
+
+    .post-details-page .similar-posts-heading {
+        margin-left: 12px;
+    }
+
+    .post-details-page .guest-feed-card .post-owner,
+    .post-details-page .guest-feed-card .save-post-onClick {
+        opacity: 1;
+        pointer-events: auto;
+        transform: none;
+    }
+}
+
+/* =========================================
+   SMALL MOBILE
+========================================= */
+
+@media (max-width: 480px) {
+
+    .post-details-page .header-section {
+        padding: 6px 10px;
+    }
+
+    .post-details-page .home-header-content {
+        gap: 8px;
+    }
+
+    .post-details-page #logo {
+        width: 75px;
+    }
+
+    .post-details-page .search input {
+        height: 34px;
+        padding: 0 9px;
+        font-size: 10px;
+    }
+
+    .post-details-page #login-user-avatar {
+        width: 29px;
+        height: 29px;
+    }
+
+    .post-details-page #back-button {
+        margin-left: 12px;
+    }
+
+    .post-details-page #post-title {
+        font-size: 18px;
+    }
+
+    .post-details-page .main-post-buttons {
+        gap: 4px;
+    }
+
+    .post-details-page .main-post-buttons button {
+        padding: 7px 8px;
+        font-size: 10px;
+    }
+
+    .post-details-page .comment-section {
+        padding: 9px;
+    }
+}

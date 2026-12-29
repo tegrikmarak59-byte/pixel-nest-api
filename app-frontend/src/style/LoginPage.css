@@ -1,0 +1,187 @@
+/* ================================
+   LOGIN PAGE
+================================ */
+
+.login-page {
+    min-height: 100vh;
+    width: 100%;
+    background: #0d0e13;
+    color: #f5f5f7;
+    font-family: Arial, sans-serif;
+}
+
+/* Header */
+
+.login-page .home-header-section {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    width: 100%;
+    padding: 16px 5%;
+    box-sizing: border-box;
+    background: #0d0e13;
+    border-bottom: 1px solid #242530;
+}
+
+.login-page .home-header-content {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+}
+
+.login-page .logo {
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+}
+
+.login-page #logo {
+    width: 130px;
+    height: 45px;
+    object-fit: contain;
+}
+
+.login-page .home-header-content > button {
+    padding: 11px 25px;
+    border: 1px solid #7547e8;
+    border-radius: 25px;
+    background: transparent;
+    color: #c4aaff;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.login-page .home-header-content > button:hover {
+    background: #7547e8;
+    color: white;
+}
+
+/* Login Section */
+
+.login-page .login-section {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: calc(100vh - 78px);
+    padding: 35px 20px;
+    box-sizing: border-box;
+}
+
+.login-page .login-content {
+    width: 100%;
+    max-width: 420px;
+    padding: 40px 35px;
+    box-sizing: border-box;
+    border: 1px solid #292b38;
+    border-radius: 18px;
+    background: #171821;
+    box-shadow: 0 15px 45px rgba(0, 0, 0, 0.25);
+}
+
+.login-page .login-content h2 {
+    margin: 0 0 30px;
+    color: #f5f5f7;
+    font-size: 30px;
+    font-weight: 700;
+    text-align: center;
+}
+
+/* Login Form */
+
+.login-page .login-form {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+.login-page .login-form input {
+    width: 100%;
+    height: 52px;
+    padding: 0 16px;
+    box-sizing: border-box;
+    border: 1px solid #343644;
+    border-radius: 9px;
+    outline: none;
+    background: #20212c;
+    color: #f5f5f7;
+    font-size: 14px;
+    transition: 0.2s ease;
+}
+
+.login-page .login-form input::placeholder {
+    color: #9293a1;
+}
+
+.login-page .login-form input:focus {
+    border-color: #7547e8;
+    box-shadow: 0 0 0 3px rgba(117, 71, 232, 0.15);
+}
+
+/* Continue Button */
+
+.login-page .login-form #submit {
+    width: 100%;
+    height: 50px;
+    margin-top: 5px;
+    border: none;
+    border-radius: 9px;
+    background: #7547e8;
+    color: white;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.login-page .login-form #submit:hover {
+    background: #865cf0;
+    transform: translateY(-1px);
+}
+
+.login-page .login-form #submit:active {
+    transform: translateY(0);
+}
+
+/* Signup Link */
+
+.login-page .login-form p {
+    margin: 8px 0 0;
+    color: #a3a3b2;
+    font-size: 13px;
+    text-align: center;
+}
+
+.login-page .login-form a {
+    color: #b99aff;
+    font-weight: 600;
+    text-decoration: none;
+    transition: 0.2s ease;
+}
+
+.login-page .login-form a:hover {
+    color: #d0baff;
+    text-decoration: underline;
+}
+
+/* Responsive */
+
+@media (max-width: 500px) {
+    .login-page .home-header-section {
+        padding: 13px 18px;
+    }
+
+    .login-page #logo {
+        width: 105px;
+    }
+
+    .login-page .login-content {
+        padding: 32px 22px;
+    }
+
+    .login-page .login-content h2 {
+        font-size: 26px;
+    }
+}

@@ -1,0 +1,395 @@
+
+/* ================================
+   GUEST PAGE
+================================ */
+
+.guest-page {
+    min-height: 100vh;
+    width: 100%;
+    padding: 0 28px 40px;
+    background: #0d0e13;
+    color: #f5f5f7;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+/* ================================
+   HEADER
+================================ */
+
+.guest-header-section {
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+    width: 100%;
+    padding: 18px 0;
+    background: #0d0e13;
+}
+
+.guest-header-content {
+    display: flex;
+    align-items: center;
+    gap: 28px;
+    width: 100%;
+}
+
+.guest-header-content .logo {
+    display: flex;
+    align-items: center;
+    flex-shrink: 0;
+}
+
+.guest-header-content #logo {
+    width: 90px;
+    height: 30px;
+    object-fit: contain;
+}
+
+.guest-header-content .search {
+    flex: 1;
+}
+
+.guest-header-content .search input {
+    width: 100%;
+    height: 52px;
+    padding: 0 24px;
+    border: 1px solid #252735;
+    border-radius: 30px;
+    outline: none;
+    background: #1b1d2a;
+    color: white;
+    font-size: 15px;
+    box-sizing: border-box;
+    transition: border 0.2s;
+}
+
+.guest-header-content .search input:focus {
+    border-color: #7547e8;
+}
+
+.guest-header-content .search input::placeholder {
+    color: #9293a1;
+}
+
+.guest-header-content .login {
+    flex-shrink: 0;
+}
+
+#login-button {
+    padding: 13px 28px;
+    border: 1px solid #7654c9;
+    border-radius: 30px;
+    background: transparent;
+    color: white;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+#login-button:hover {
+    background: #6138c9;
+    border-color: #6138c9;
+}
+
+/* ================================
+   HERO SECTION
+================================ */
+
+.guest-hero-section {
+    position: relative;
+    width: 100%;
+    min-height: 250px;
+    display: flex;
+    align-items: center;
+    padding: 35px 45px;
+    box-sizing: border-box;
+    overflow: hidden;
+
+    border: 1px solid #29243f;
+    border-radius: 18px;
+
+    background:
+        linear-gradient(
+            90deg,
+            rgba(14, 15, 31, 0.97) 0%,
+            rgba(14, 15, 31, 0.85) 35%,
+            rgba(14, 15, 31, 0.1) 100%
+        ),
+        linear-gradient(135deg, #30215c, #192c57 55%, #101321);
+}
+
+.guest-hero-content {
+    position: relative;
+    z-index: 1;
+    max-width: 550px;
+}
+
+.guest-hero-title {
+    margin: 0 0 12px;
+    font-size: clamp(28px, 3vw, 42px);
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: -1px;
+}
+
+.guest-hero-description {
+    margin: 0 0 22px;
+    max-width: 450px;
+    color: #c2c2d0;
+    font-size: 17px;
+    line-height: 1.6;
+}
+
+.guest-hero-signup-btn {
+    padding: 13px 30px;
+    border: none;
+    border-radius: 30px;
+    background: linear-gradient(135deg, #7545ed, #5630c7);
+    color: white;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.guest-hero-signup-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 20px rgba(111, 65, 230, 0.3);
+}
+
+/* ================================
+   FEED SECTION
+================================ */
+
+.guest-feed-section {
+    width: 100%;
+    margin-top: 28px;
+}
+
+.guest-feed-header {
+    margin-bottom: 16px;
+}
+
+.guest-feed-heading h2 {
+    margin: 0 0 5px;
+    font-size: 30px;
+    font-weight: 700;
+}
+
+.guest-feed-heading p {
+    margin: 0;
+    color: #a7a7b5;
+    font-size: 15px;
+}
+
+/* ================================
+   CATEGORY FILTERS
+================================ */
+
+.guest-feed-categories {
+    position: sticky;
+    top: 78px; /* Adjust to your header height */
+    z-index: 999;
+    background: #0d0e13;
+    padding: 10px 0;
+}
+
+.guest-feed-categories::-webkit-scrollbar {
+    display: none;
+}
+
+.category-btn {
+    flex-shrink: 0;
+    padding: 12px 23px;
+    margin-left: 5px;
+    margin-bottom: 5px;
+    border: 1px solid transparent;
+    border-radius: 30px;
+    background: #1b1d28;
+    color: #e6e6ec;
+    font-size: 14px;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.category-btn:hover {
+    background: #30234d;
+    border-color: #6140a5;
+}
+
+.category-btn.active {
+    background: #f5f5f7;
+    color: #15151b;
+    font-weight: 600;
+}
+
+/* ================================
+   MASONRY IMAGE GRID
+================================ */
+
+.guest-feed-grid {
+    width: 100%;
+    columns: 5;
+    column-gap: 16px;
+}
+
+.guest-feed-card {
+    position: relative;
+    width: 100%;
+    margin-bottom: 16px;
+    display: inline-block;
+    overflow: hidden;
+    border-radius: 13px;
+    background: #191a24;
+    cursor: pointer;
+    break-inside: avoid;
+}
+
+.guest-feed-card > img {
+    display: block;
+    width: 100%;
+    height: auto;
+    object-fit: cover;
+    border-radius: 13px;
+    transition: transform 0.35s ease;
+}
+
+.guest-feed-card:hover > img {
+    transform: scale(1.04);
+}
+
+/* ================================
+   IMAGE OWNER DETAILS
+================================ */
+
+.guest-feed-card .post-owner {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    padding: 25px 13px 13px;
+    background: linear-gradient(
+        transparent,
+        rgba(0, 0, 0, 0.8)
+    );
+
+    opacity: 0;
+    transition: opacity 0.25s ease;
+}
+
+.guest-feed-card:hover .post-owner {
+    opacity: 1;
+}
+
+.guest-feed-card .post-owner img {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 1px solid rgba(255, 255, 255, 0.4);
+}
+
+.guest-feed-card .post-owner p {
+    margin: 0;
+    color: white;
+    font-size: 13px;
+    font-weight: 500;
+}
+
+/* ================================
+   RESPONSIVE DESIGN
+================================ */
+
+@media (max-width: 1200px) {
+    .guest-feed-grid {
+        columns: 4;
+    }
+}
+
+@media (max-width: 900px) {
+    .guest-feed-grid {
+        columns: 3;
+    }
+
+    .guest-hero-section {
+        min-height: 220px;
+        padding: 30px;
+    }
+}
+
+@media (max-width: 600px) {
+    .guest-page {
+        padding: 0 14px 25px;
+    }
+
+    .guest-header-content {
+        gap: 12px;
+    }
+
+    .guest-header-content #logo {
+        width: 90px;
+    }
+
+    .guest-header-content .search input {
+        height: 42px;
+        padding: 0 12px;
+        font-size: 12px;
+    }
+
+    #login-button {
+        padding: 10px 15px;
+        font-size: 12px;
+    }
+
+    .guest-hero-section {
+        min-height: 200px;
+        padding: 24px;
+    }
+
+    .guest-hero-title {
+        font-size: 27px;
+    }
+
+    .guest-hero-description {
+        font-size: 14px;
+    }
+
+    .guest-feed-heading h2 {
+        font-size: 25px;
+    }
+
+    .guest-feed-grid {
+        columns: 2;
+        column-gap: 10px;
+    }
+
+    .guest-feed-card {
+        margin-bottom: 10px;
+        border-radius: 9px;
+    }
+
+    .guest-feed-card > img {
+        border-radius: 9px;
+    }
+
+    .guest-feed-card .post-owner {
+        opacity: 1;
+        gap: 6px;
+        padding: 18px 8px 8px;
+    }
+
+    .guest-feed-card .post-owner img {
+        width: 25px;
+        height: 25px;
+    }
+
+    .guest-feed-card .post-owner p {
+        font-size: 11px;
+    }
+}
