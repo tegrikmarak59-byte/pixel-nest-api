@@ -16,6 +16,9 @@ function HomePage({ isLogin, setIsLogin, user, setUser }) {
     const [moreActionVisibility, setMoreActionVisibility] = useState(false);
     const navigate = useNavigate();
 
+    const [activeCategoryButton, SetActiveCategoryButton] = useState("default");
+    const [categories, setCategories] = useState(null);
+
 
     const GoToPostDetails = (post) => {
         navigate("/post", {
@@ -26,9 +29,46 @@ function HomePage({ isLogin, setIsLogin, user, setUser }) {
     }
 
 
+    const fetchImagesByCategory = async (id) => {
+        try {
+            const response = await api.get(`/image/categories/${id}`);
+            const data = response.data.data[0]
+            console.log(data);
+            SetActiveCategoryButton(data?._id);
+            setFeed(data.images);
+        } catch (error) {
+            console.log(error.message);
+        }
+    }
+
+
+    const getAllImages = async () => {
+        try {
+            const response = await api.get("/image/explore");
+            SetActiveCategoryButton("default")
+            setFeed(response.data.data);
+        } catch (error) {
+            console.log(error.message || "Error while getting feed");
+        }
+    }
+
+
     // ================================++++++++++++================
     const [feed, setFeed] = useState([]);
     const [id, setId] = useState(user?._id);
+
+
+    useEffect(() => {
+
+        const getCategories = async () => {
+            const response = await api.get("http://localhost:3000/api/v1/image/categories");
+            setCategories(response.data.data);
+        }
+
+        getCategories();
+    }, [id])
+
+
 
     useEffect(() => {
         const getFeedForGuest = async () => {
@@ -113,16 +153,32 @@ function HomePage({ isLogin, setIsLogin, user, setUser }) {
 
                     {/* <!-- Category filters --> */}
                     <div className="guest-feed-categories">
-                        <button className="category-btn active">All</button>
-                        <button className="category-btn">Nature</button>
-                        <button className="category-btn">Anime</button>
-                        <button className="category-btn">Aesthetic</button>
-                        <button className="category-btn">Gaming</button>
-                        <button className="category-btn">Technology</button>
-                        <button className="category-btn">Travel</button>
-                        <button className="category-btn">Art</button>
-                        <button className="category-btn">Food</button>
-                        <button className="category-btn">Wallpaper</button>
+                        {
+                            (activeCategoryButton === "default") ?
+                                (
+                                    <button className="category-btn active">All</button>
+                                ) :
+                                (
+                                    <button className="category-btn" onClick={getAllImages}>All</button>
+                                )
+                        }
+
+                        {
+                            categories?.map((category) => {
+                                if (activeCategoryButton === category?._id) {
+                                    return (
+                                        <button className="category-btn active" key={category._id}>{category.name}</button>
+                                    )
+                                }
+                                return (
+                                    <button
+                                        className="category-btn"
+                                        key={category._id}
+                                        onClick={() => fetchImagesByCategory(category._id)}>{category.name}
+                                    </button>
+                                );
+                            })
+                        }
                     </div>
 
                     {/* <!-- Image feed --> */}

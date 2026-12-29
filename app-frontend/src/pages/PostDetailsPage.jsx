@@ -14,7 +14,7 @@ function PostDetailsPage({ user, setUser, isLogin, setIsLogin }) {
     const [feed, setFeed] = useState([]);
     const [id, setId] = useState(user?._id);
 
-    if(!isLogin) {
+    if (!isLogin) {
         navigate("/guest");
     }
 
@@ -44,6 +44,10 @@ function PostDetailsPage({ user, setUser, isLogin, setIsLogin }) {
 
 
     const GoToPostDetails = (post) => {
+        window.scrollTo({
+            top: 0,
+            behavior: "instant"
+        });
         navigate("/post", {
             state: {
                 selectedPost: post
@@ -155,7 +159,7 @@ function PostDetailsPage({ user, setUser, isLogin, setIsLogin }) {
                             </div>
                             <div className="comments">
 
-                                
+
                                 {/* example comments */}
                                 <div className="comment">
                                     <div className="comment-owner">
@@ -263,21 +267,23 @@ function PostDetailsPage({ user, setUser, isLogin, setIsLogin }) {
                 <div className="guest-feed-grid">
                     {
                         feed.map((post) => {
-                            return (
-                                <div className="guest-feed-card" key={post._id} onClick={() => GoToPostDetails(post)}>
-                                    <img src={post.imageUrl} />
-                                    <div className="post-details">
-                                        <p id="post-name">{post.title}</p>
+                            if (post?._id !== location?.state?.selectedPost?._id) {
+                                return (
+                                    <div className="guest-feed-card" key={post._id} onClick={() => GoToPostDetails(post)}>
+                                        <img src={post.imageUrl} />
+                                        <div className="post-details">
+                                            <p id="post-name">{post.title}</p>
+                                        </div>
+                                        <div className="save-post-onClick" onClick={SavePost} >
+                                            <img src={saveicon}></img>
+                                        </div>
+                                        <div className="post-owner">
+                                            <img src={post.owner.avatar || avatar} />
+                                            <p>{post.owner.fullName}</p>
+                                        </div>
                                     </div>
-                                    <div className="save-post-onClick" onClick={SavePost} >
-                                        <img src={saveicon}></img>
-                                    </div>
-                                    <div className="post-owner">
-                                        <img src={post.owner.avatar || avatar} />
-                                        <p>{post.owner.fullName}</p>
-                                    </div>
-                                </div>
-                            );
+                                );
+                            }
                         })
                     }
 
